@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>相続落語 会場視察ツール（レポート＋チェックリスト）</title>
+  <style>
+    :root {
+      --bg: #faf8f5; --card: #fff; --accent: #8b0000; --accent-light: #f5e6e6;
+      --border: #ddd; --text: #333; --muted: #666; --ok: #2e7d32;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65;
+      margin: 0; padding: 1rem; max-width: 1100px; margin-inline: auto;
+    }
+    .site-header {
+      background: var(--card); border-left: 5px solid var(--accent);
+      padding: 1rem 1.25rem; margin-bottom: 0; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .site-header h1 { margin: 0 0 .2rem; font-size: 1.3rem; color: var(--accent); }
+    .site-header .sub { margin: 0; color: var(--muted); font-size: .88rem; }
+    .nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 0; margin-top: 1rem;
+      border-bottom: 2px solid var(--accent);
+    }
+    .nav-tab {
+      padding: .6rem 1.1rem; border: none; background: #f0ebe8;
+      cursor: pointer; font: inherit; font-size: .9rem; color: var(--text);
+      border-radius: 6px 6px 0 0; margin-right: 2px;
+    }
+    .nav-tab.active { background: var(--accent); color: #fff; font-weight: bold; }
+    .nav-tab:hover:not(.active) { background: var(--accent-light); }
+    .page { display: none; padding-top: 1.25rem; }
+    .page.active { display: block; }
+    section.card {
+      background: var(--card); margin-bottom: 1.25rem; border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06); overflow: hidden;
+    }
+    section.card h2 {
+      margin: 0; padding: .75rem 1rem; background: var(--accent-light);
+      font-size: 1.05rem; color: var(--accent); border-bottom: 1px solid var(--border);
+    }
+    section.card h3 {
+      margin: 1rem 1rem .5rem; font-size: .95rem; color: #5c4033;
+    }
+    .card-body { padding: .75rem 1rem 1rem; }
+    .card-body ul { margin: .5rem 0; padding-left: 1.25rem; }
+    .card-body p { margin: .5rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: .55rem .7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #fafafa; text-align: left; }
+    .report-img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--border); }
+    .img-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .75rem; margin: .75rem 0; }
+    .img-grid figcaption { font-size: .8rem; color: var(--muted); margin-top: .25rem; }
+    .compare-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .highlight { background: #fff8e1; padding: .75rem 1rem; border-left: 4px solid #f9a825; margin: .75rem 0; font-size: .92rem; }
+    .why-link {
+      color: var(--accent); cursor: pointer; text-decoration: underline; font-size: .85rem;
+      white-space: nowrap;
+    }
+    .why-link:hover { opacity: .8; }
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: .75rem; margin-bottom: 1rem;
+    }
+    .meta-grid label { display: block; font-size: .85rem; font-weight: bold; margin-bottom: .25rem; }
+    .meta-grid input, .meta-grid textarea {
+      width: 100%; padding: .5rem; border: 1px solid var(--border); border-radius: 4px; font: inherit;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem;
+      position: sticky; top: 0; background: var(--bg); padding: .5rem 0; z-index: 10;
+    }
+    .toolbar button {
+      padding: .5rem 1rem; border: 1px solid var(--border); background: var(--card);
+      border-radius: 4px; cursor: pointer; font: inherit; font-size: .9rem;
+    }
+    .toolbar button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .save-status { font-size: .85rem; color: var(--muted); align-self: center; margin-left: auto; }
+    section.card h3.group-title {
+      margin: 0; padding: .6rem 1rem; font-size: .95rem;
+      background: #f5f5f5; border-bottom: 1px solid var(--border);
+    }
+    .hint { padding: .75rem 1rem; font-size: .85rem; color: var(--muted); background: #fffef5; border-bottom: 1px solid var(--border); }
+    tr:hover td { background: #fffcf8; }
+    tr.done td { background: #f1f8f1; }
+    tr.flash td { animation: flash 1.5s ease; }
+    @keyframes flash { 0%,100%{ background: inherit; } 30%,70%{ background: #fff3cd; } }
+    .item-name { font-weight: 600; }
+    .item-note { font-size: .82rem; color: var(--muted); }
+    select.status { width: 100%; min-width: 110px; padding: .35rem; font: inherit; border: 1px solid var(--border); border-radius: 4px; }
+    select.status.need { border-color: var(--accent); background: #fff5f5; }
+    select.status.skip { background: #f5f5f5; }
+    select.status.venue { border-color: var(--ok); background: #f1f8f1; }
+    select.status.local { border-color: #1565c0; background: #e3f2fd; }
+    input.memo { width: 100%; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: 4px; font: inherit; }
+    input[type="checkbox"] { width: 1.1rem; height: 1.1rem; cursor: pointer; }
+    .progress-bar { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+    .progress-bar span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: .75rem; padding: .75rem 1rem;
+      font-size: .82rem; color: var(--muted); background: var(--card);
+      border-radius: 6px; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    }
+    footer { text-align: center; padding: 2rem 1rem; font-size: .82rem; color: var(--muted); }
+    @media print {
+      .nav-tabs, .toolbar, .save-status, .why-link { display: none; }
+      .page { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="site-header">
+  <h1>相続落語 — 会場視察ツール</h1>
+  <p class="sub">第41回アルスくらしき寄席 視察レポート ／ 桐ヶ谷斎場 視察（2026年9月7日予定）</p>
+  <nav class="nav-tabs" role="tablist">
+    <button type="button" class="nav-tab active" data-page="page-intro" role="tab">はじめに</button>
+    <button type="button" class="nav-tab" data-page="page-report" role="tab">視察レポート</button>
+    <button type="button" class="nav-tab" data-page="page-why" role="tab">なぜ確認するか</button>
+    <button type="button" class="nav-tab" data-page="page-checklist" role="tab">チェックリスト</button>
+  </nav>
+</div>
+
+<!-- ===== はじめに ===== -->
+<div id="page-intro" class="page active" role="tabpanel">
+  <section class="card">
+    <h2>このツールについて</h2>
+    <div class="card-body">
+      <p>相続落語を主催するにあたり、2026年8月22日に<strong>第41回アルスくらしき寄席</strong>（倉敷市芸文館 アイシアター）を視察しました。本ツールは、その学びをもとに<strong>桐ヶ谷斎場</strong>（160席・2部屋連結）の下見（9月7日予定）に使うためのものです。</p>
+      <div class="highlight">
+        <strong>使い方：</strong>
+        <ol style="margin:.5rem 0 0;padding-left:1.25rem">
+          <li><strong>視察レポート</strong> … 寄席視察で何を見たか（写真付き）</li>
+          <li><strong>なぜ確認するか</strong> … チェック項目と視察所感の対応表</li>
+          <li><strong>チェックリスト</strong> … 桐ヶ谷斎場で必要／不要を判定・メモ</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>2つの会場の違い</h2>
+    <div class="card-body">
+      <table class="compare-table">
+        <tr><th></th><th>アルスくらしき寄席（視察済）</th><th>相続落語（予定）</th></tr>
+        <tr><td>会場</td><td>倉敷市芸文館 アイシアター</td><td>桐ヶ谷斎場</td></tr>
+        <tr><td>形式</td><td>劇場</td><td>斎場（2部屋連結）</td></tr>
+        <tr><td>席数</td><td>176席</td><td>160席</td></tr>
+        <tr><td>ステージ</td><td>床50cm＋高座30cm＋座布団5cm ≒ 85cm</td><td>要確認・持込の可能性</td></tr>
+      </table>
+      <p style="margin-top:1rem">劇場では当たり前の設備・高さが、斎場では<strong>主催側の確認と準備</strong>が必要になります。チェックリストは「視察で何を聞くべきか」を具体化したものです。</p>
+    </div>
+  </section>
+</div>
+
+<!-- ===== 視察レポート ===== -->
+<div id="page-report" class="page" role="tabpanel">
+  <section class="card">
+    <h2>基本情報</h2>
+    <div class="card-body">
+      <table>
+        <tr><th>日付</th><td>令和8年8月22日（土）</td></tr>
+        <tr><th>会場</th><td>倉敷市芸文館 アイシアター</td></tr>
+        <tr><th>開場 / 開演</th><td>13:30 / 14:00（約30分）</td></tr>
+        <tr><th>着席率</th><td>8〜9割</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>出演者・演目</h2>
+    <div class="card-body">
+      <table>
+        <tr><th>演者</th><th>演目</th><th>備考</th></tr>
+        <tr><td>桂 笑金</td><td>のっぺらぼう</td><td>1部</td></tr>
+        <tr><td>笑福亭 飛梅</td><td>秘伝書</td><td>1部</td></tr>
+        <tr><td>林家 卯三郎</td><td>蛇含草</td><td>1部</td></tr>
+        <tr><td>揚野 バンリ</td><td>お笑い曲芸</td><td>2部・約15分</td></tr>
+        <tr><td>月亭 文都</td><td>七度狐</td><td>2部・トリ・約30分</td></tr>
+      </table>
+      <figure style="margin-top:1rem">
+        <img class="report-img" src="image/演目.jpg" alt="演目表" style="max-height:320px">
+        <figcaption>演目表（会場掲示）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>会場・客席（176席）</h2>
+    <div class="card-body">
+      <ul>
+        <li>椅子を並べた指定席。背もたれに「●列●番」札</li>
+        <li>席間隔が狭く、<strong>隣と肘が当たる</strong></li>
+        <li>椅子が<strong>固い</strong>。客席用座布団（気休め程度）・ひざ掛けあり</li>
+        <li>座布団上にアンケート（鉛筆付）＋チラシ</li>
+        <li>入口1つ。禁止事項案内（撮影禁止・電源オフ）</li>
+        <li>スタッフ4名（当日券・もぎり・案内・カメラ）。全員和柄はっぴ</li>
+        <li>客層は50〜80代が約8割。開場10分でほぼ満席</li>
+        <li>アナウンス2回（15分前・3分前）</li>
+      </ul>
+      <div class="img-grid">
+        <figure><img class="report-img" src="image/アンケート用紙.jpg" alt="アンケート"><figcaption>アンケート回収</figcaption></figure>
+        <figure><img class="report-img" src="image/入口受付席.jpg" alt="受付"><figcaption>入口・受付</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>ステージ設備・高さ</h2>
+    <div class="card-body">
+      <div class="img-grid">
+        <figure><img class="report-img" src="image/ステージ全景_1.jpg" alt="ステージ正面"><figcaption>ステージ（正面）</figcaption></figure>
+        <figure><img class="report-img" src="image/ステージ全景_2.jpg" alt="ステージ斜め"><figcaption>ステージ（斜め）</figcaption></figure>
+      </div>
+      <p>めくり・高座・朱色布・マイク・マイク置き台（拍子木演出）・無地屏風・パーティション</p>
+      <table style="margin-top:.75rem">
+        <tr><th>要素</th><th>高さ</th></tr>
+        <tr><td>ステージ床</td><td>50cm</td></tr>
+        <tr><td>高座</td><td>30cm</td></tr>
+        <tr><td>厚めの座布団</td><td>5cm</td></tr>
+        <tr><td><strong>合計</strong></td><td><strong>約85cm</strong></td></tr>
+      </table>
+      <p>劇場ならこの高さを標準的に確保できる。<strong>落語はある程度高さがないと客席から見えにくい。</strong></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>上演中の客席・演目の印象</h2>
+    <div class="card-body">
+      <h3>林家 卯三郎あたりから</h3>
+      <ul>
+        <li>客席でもぞもぞする人が目立つ（固い椅子・長時間着席？）</li>
+        <li>ネタが入ってこない状況に</li>
+      </ul>
+      <h3>盛り上がり（所感）</h3>
+      <table>
+        <tr><th>順</th><th>演者</th><th>印象</th></tr>
+        <tr><td>1</td><td>桂 笑金</td><td><strong>1部で最も盛り上がり</strong></td></tr>
+        <tr><td>2</td><td>笑福亭 飛梅</td><td><strong>1部で最も盛り上がり</strong></td></tr>
+        <tr><td>3</td><td>林家 卯三郎</td><td>もぞもぞが目立ち始める</td></tr>
+        <tr><td>4</td><td>揚野 バンリ</td><td>2部・ベテランのネタで回復</td></tr>
+        <tr><td>5</td><td>月亭 文都</td><td>2部・ベテランのネタで回復</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>演目開始の演出</h2>
+    <div class="card-body">
+      <ul>
+        <li>照明を落として暗転</li>
+        <li>出囃子：和風BGM（太鼓・三味線・笛）が強調</li>
+        <li>1部は生演奏で特別感</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ===== なぜ確認するか ===== -->
+<div id="page-why" class="page" role="tabpanel">
+  <section class="card">
+    <h2>チェック項目と視察所感の対応</h2>
+    <div class="hint">視察レポートのどの所感が、チェックリストの根拠になっているか。リンクをクリックするとチェックリストの該当行へ移動します。</div>
+    <table>
+      <thead><tr><th>チェック項目</th><th>視察で分かったこと（なぜ聞くか）</th><th></th></tr></thead>
+      <tbody id="whyTableBody"></tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ===== チェックリスト ===== -->
+<div id="page-checklist" class="page" role="tabpanel">
+  <section class="card">
+    <h2>桐ヶ谷斎場 視察記録</h2>
+    <div class="card-body">
+      <div class="meta-grid">
+        <div><label for="inspector">視察者名</label><input type="text" id="inspector" placeholder="お名前"></div>
+        <div><label for="inspectDate">視察日</label><input type="date" id="inspectDate" value="2026-09-07"></div>
+        <div style="grid-column:1/-1">
+          <label for="globalMemo">全体メモ</label>
+          <textarea id="globalMemo" rows="2" placeholder="会場の印象、要確認事項、次のアクション"></textarea>
+        </div>
+      </div>
+      <div class="progress-bar"><span id="progressFill" style="width:0%"></span></div>
+      <p id="progressText" style="font-size:.85rem;color:var(--muted);margin:.35rem 0 0"></p>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <button type="button" class="primary" id="btnExport">JSONエクスポート</button>
+    <button type="button" id="btnImport">JSONインポート</button>
+    <input type="file" id="fileImport" accept=".json" hidden>
+    <button type="button" id="btnPrint">印刷</button>
+    <button type="button" id="btnClear">リセット</button>
+    <span class="save-status" id="saveStatus">自動保存：準備完了</span>
+  </div>
+
+  <div class="legend">
+    <span><strong>必要（持込）</strong></span>
+    <span><strong>現地調達</strong></span>
+    <span><strong>会場提供</strong></span>
+    <span><strong>不要</strong></span>
+    <span>☑ 確認済</span>
+  </div>
+
+  <div id="sections"></div>
+</div>
+
+<footer>
+  チェックデータはブラウザに自動保存。共有は JSON エクスポート。<br>
+  公開URL：<a href="https://souzoku-rakugo.web.app/">https://souzoku-rakugo.web.app/</a>
+</footer>
+
+<script>
+const STORAGE_KEY = 'souzoku-rakugo-kiriyaga-checklist-v2';
+
+const WHY_MAP = [
+  { id: 'v1', item: 'ステージ・床の高さ', reason: '劇場では床50cm＋高座30cm＋座布団5cm＝約85cm。落語は高さがないと見えにくい。斎場でどう確保するか。' },
+  { id: 'p1', item: '高座', reason: '上記85cmのうち30cmを高座が担う。劇場は標準装備、斎場は持込の可能性。' },
+  { id: 'p2', item: '演者用座布団', reason: '厚め5cmが演出の一部。演者の座り位置・見え方に影響。' },
+  { id: 'v2', item: 'マイク・音響', reason: '176席劇場でもマイク必須。桐ヶ谷は2部屋連結160席で届き方がより重要。' },
+  { id: 'p7', item: 'マイク（持込）', reason: '会場音響が不十分な場合の保険。' },
+  { id: 'v3', item: '照明・暗転', reason: '演目開始時に暗転＋出囃子で特別感。1部は生演奏も。' },
+  { id: 'p9', item: 'BGM再生機器', reason: '開場から和風BGMが流れていた。雰囲気づくりに有効。' },
+  { id: 'v5', item: '2部屋連結レイアウト', reason: '相続落語は2部屋160席。視界・音響・導線が部屋で変わる恐れ。' },
+  { id: 'v4', item: '椅子・テーブル', reason: '176席＋受付。指定席札・案内係の要否もここから判断。' },
+  { id: 'p13', item: '指定席札', reason: '背もたれに「●列●番」。席数多く案内係が手を貸す場面あり（高齢者）。' },
+  { id: 'l1', item: '客席用座布団', reason: '椅子が固く1部3番目（卯三郎）あたりからもぞもぞ。集中力低下の緩和。' },
+  { id: 'l3', item: 'クッション', reason: '同上。肘が当たるほど狭い席間隔も快適性に影響。' },
+  { id: 'p18', item: 'スタッフはっぴ', reason: '和柄はっぴでスタッフが一目で分かった（4役割）。' },
+  { id: 'p21', item: 'アナウンス原稿', reason: '15分前・3分前の2回。時間・禁止事項・次回告知。' },
+  { id: 'p15', item: 'アンケート用紙', reason: '座布団上に配布。回収コーナーにバスケット＋鉛筆。' },
+  { id: 'l4', item: '鉛筆', reason: 'アンケート用。1000本入り等を現地調達可。' },
+  { id: 'p17', item: '禁止事項案内', reason: '入口に掲示。スマホ撮影禁止・電源オフ。' },
+  { id: 'p4', item: 'めくり', reason: '演者名表示。演目開始の儀式感。' },
+  { id: 'p5', item: '屏風・パーティション', reason: '無地屏風＋左右パーティションで演者を隠す。' },
+  { id: 'p8', item: 'マイク置き台', reason: '拍子木を当てて音を鳴らす演出。' },
+  { id: 'f1', item: '椅子（会場提供？）', reason: '視察会場は椅子176脚を並べただけ。斎場の有無を確認。' },
+  { id: 'f3', item: '音響（会場提供？）', reason: '2部屋までカバーできるかが分岐点。' },
+  { id: 'v7', item: '持込・養生ルール', reason: '席札・案内板のテープ固定等。設営の前提。' },
+  { id: 'v8', item: 'トイレ・導線', reason: '2部屋構成ならでは。休憩・案内の要否。' },
+];
+
+const DATA = {
+  venueChecks: {
+    title: '会場に確認すること',
+    hint: '視察で必ず聞く・見る項目。結果欄に数値・可否を記入。',
+    items: [
+      { id: 'v1', name: 'ステージ・床の高さ', note: '高座30cm含め約85cmをどう確保するか' },
+      { id: 'v2', name: 'マイク・音響', note: '2部屋まで届くか' },
+      { id: 'v3', name: '照明・暗転', note: '演目開始の暗転が可能か' },
+      { id: 'v4', name: '椅子・テーブル', note: '160席＋受付' },
+      { id: 'v5', name: '2部屋連結レイアウト', note: 'ステージ・視界・音響' },
+      { id: 'v6', name: '電源・延長コード', note: 'BGM・照明' },
+      { id: 'v7', name: '持込禁止・養生ルール', note: 'テープ・設営' },
+      { id: 'v8', name: 'トイレ・休憩・導線', note: '2部屋構成' },
+      { id: 'v9', name: '空調・換気', note: '長時間着席' },
+      { id: 'v10', name: '搬入経路・駐車', note: '高座・備品' },
+    ]
+  },
+  sections: [
+    { title: '事前に準備するもの', groups: [
+      { name: 'ステージ・演出', items: [
+        { id: 'p1', name: '高座', note: '約30cm' }, { id: 'p2', name: '演者用座布団（厚め）', note: '約5cm' },
+        { id: 'p3', name: '朱色布', note: '' }, { id: 'p4', name: 'めくり', note: '' },
+        { id: 'p5', name: '屏風', note: '' }, { id: 'p6', name: 'パーティション', note: '' },
+        { id: 'p7', name: 'マイク（スタンド付）', note: '' }, { id: 'p8', name: 'マイク置き台', note: '' },
+        { id: 'p9', name: 'BGM再生機器', note: '' }, { id: 'p10', name: '和風BGM音源', note: '' },
+        { id: 'p11', name: '演目表', note: '' }, { id: 'p12', name: '拍子木', note: '' },
+      ]},
+      { name: '客席・配布物', items: [
+        { id: 'p13', name: '指定席札', note: '160席' }, { id: 'p14', name: '座席配置図', note: '' },
+        { id: 'p15', name: 'アンケート用紙', note: '' }, { id: 'p16', name: 'チラシ', note: '' },
+        { id: 'p17', name: '禁止事項案内', note: '' },
+      ]},
+      { name: '運営・スタッフ', items: [
+        { id: 'p18', name: 'スタッフ用はっぴ', note: '' }, { id: 'p19', name: 'チケット', note: '' },
+        { id: 'p20', name: 'もぎり用道具', note: '' }, { id: 'p21', name: 'アナウンス原稿', note: '' },
+        { id: 'p22', name: '役割表・進行表', note: '' }, { id: 'p23', name: 'カメラ', note: '' },
+        { id: 'p24', name: '名札・腕章', note: '' },
+      ]},
+      { name: '設営・当日持参', items: [
+        { id: 'p25', name: '延長コード・タップ', note: '' }, { id: 'p26', name: 'ガムテープ', note: '' },
+        { id: 'p27', name: 'のり・両面テープ', note: '' }, { id: 'p28', name: 'ハサミ等', note: '' },
+        { id: 'p29', name: '段ボール', note: '' }, { id: 'p30', name: '懐中電灯', note: '' },
+      ]},
+    ]},
+    { title: '現地で調達できるもの', groups: [
+      { name: '客席の快適性', items: [
+        { id: 'l1', name: '客席用座布団', note: '' }, { id: 'l2', name: 'ひざ掛け', note: '' },
+        { id: 'l3', name: 'クッション', note: '' },
+      ]},
+      { name: '配布・回収', items: [
+        { id: 'l4', name: '鉛筆', note: '' }, { id: 'l5', name: '回収バスケット', note: '' },
+        { id: 'l6', name: '看板', note: '' }, { id: 'l7', name: 'コピー用紙', note: '' },
+      ]},
+      { name: '消耗品', items: [
+        { id: 'l8', name: 'テーブルクロス', note: '' }, { id: 'l9', name: '付箋・ペン', note: '' },
+        { id: 'l10', name: 'ゴミ袋', note: '' }, { id: 'l11', name: '飲み物', note: '' },
+        { id: 'l12', name: 'ウェットティッシュ', note: '' }, { id: 'l13', name: '常備薬', note: '' },
+      ]},
+    ]},
+    { title: '会場提供の可能性', groups: [{ name: '会場設備', items: [
+      { id: 'f1', name: '椅子', note: '' }, { id: 'f2', name: 'テーブル', note: '' },
+      { id: 'f3', name: '音響・マイク', note: '' }, { id: 'f4', name: '照明', note: '' },
+      { id: 'f5', name: '電源', note: '' },
+    ]}]},
+  ]
+};
+
+const STATUS_OPTIONS = [
+  { value: '', label: '未確認' }, { value: 'need', label: '必要（持込）' },
+  { value: 'local', label: '現地調達' }, { value: 'venue', label: '会場提供' }, { value: 'skip', label: '不要' },
+];
+
+let state = loadState();
+
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  const old = localStorage.getItem('souzoku-rakugo-kiriyaga-checklist-v1');
+  if (old) try { return JSON.parse(old); } catch(e) {}
+  return { meta: {}, items: {} };
+}
+
+function getItem(id) {
+  if (!state.items[id]) state.items[id] = { checked: false, status: '', memo: '' };
+  return state.items[id];
+}
+
+function saveState() {
+  state.meta = {
+    inspector: document.getElementById('inspector').value,
+    inspectDate: document.getElementById('inspectDate').value,
+    globalMemo: document.getElementById('globalMemo').value,
+    updatedAt: new Date().toISOString(),
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  document.getElementById('saveStatus').textContent = '自動保存：' + new Date().toLocaleTimeString('ja-JP');
+  updateProgress();
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.page === pageId));
+  if (pageId === 'page-checklist') updateProgress();
+}
+
+function goToCheckItem(id) {
+  showPage('page-checklist');
+  setTimeout(() => {
+    const row = document.querySelector('tr[data-id="' + id + '"]');
+    if (row) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('flash');
+      setTimeout(() => row.classList.remove('flash'), 1500);
+    }
+  }, 100);
+}
+
+function renderWhyTable() {
+  const tbody = document.getElementById('whyTableBody');
+  tbody.innerHTML = WHY_MAP.map(w => `
+    <tr>
+      <td><strong>${esc(w.item)}</strong></td>
+      <td>${esc(w.reason)}</td>
+      <td><span class="why-link" data-goto="${w.id}">チェックへ →</span></td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => goToCheckItem(el.dataset.goto));
+  });
+}
+
+function renderSelect(id, current) {
+  const sel = document.createElement('select');
+  sel.className = 'status ' + (current || '');
+  STATUS_OPTIONS.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o.value; opt.textContent = o.label;
+    if (o.value === current) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', () => {
+    getItem(id).status = sel.value;
+    sel.className = 'status ' + sel.value;
+    saveState();
+    sel.closest('tr').classList.toggle('done', getItem(id).checked);
+  });
+  return sel;
+}
+
+function renderRow(item, isVenue) {
+  const s = getItem(item.id);
+  const tr = document.createElement('tr');
+  tr.dataset.id = item.id;
+  if (s.checked) tr.classList.add('done');
+
+  const cb = document.createElement('input');
+  cb.type = 'checkbox'; cb.checked = s.checked;
+  cb.addEventListener('change', () => { getItem(item.id).checked = cb.checked; tr.classList.toggle('done', cb.checked); saveState(); });
+
+  const td0 = document.createElement('td'); td0.appendChild(cb);
+  const td1 = document.createElement('td');
+  td1.innerHTML = '<span class="item-name">' + esc(item.name) + '</span>' +
+    (item.note ? '<div class="item-note">' + esc(item.note) + '</div>' : '');
+
+  tr.appendChild(td0); tr.appendChild(td1);
+
+  if (isVenue) {
+    const td2 = document.createElement('td'); td2.colSpan = 2;
+    const memo = document.createElement('input');
+    memo.className = 'memo'; memo.placeholder = '視察結果';
+    memo.value = s.memo || '';
+    memo.addEventListener('input', debounce(() => { getItem(item.id).memo = memo.value; saveState(); }, 300));
+    td2.appendChild(memo);
+    tr.appendChild(td2);
+  } else {
+    const td2 = document.createElement('td'); td2.appendChild(renderSelect(item.id, s.status));
+    const td3 = document.createElement('td');
+    const memo = document.createElement('input');
+    memo.className = 'memo'; memo.placeholder = 'メモ';
+    memo.value = s.memo || '';
+    memo.addEventListener('input', debounce(() => { getItem(item.id).memo = memo.value; saveState(); }, 300));
+    td3.appendChild(memo);
+    tr.appendChild(td2); tr.appendChild(td3);
+  }
+  return tr;
+}
+
+function renderChecklist() {
+  const root = document.getElementById('sections');
+  root.innerHTML = '';
+  const vs = document.createElement('section');
+  vs.className = 'card';
+  vs.innerHTML = '<h2>' + DATA.venueChecks.title + '</h2><div class="hint">' + DATA.venueChecks.hint + '</div>';
+  const vt = document.createElement('table');
+  vt.innerHTML = '<thead><tr><th>✓</th><th>項目</th><th colspan="2">結果</th></tr></thead>';
+  const vb = document.createElement('tbody');
+  DATA.venueChecks.items.forEach(it => vb.appendChild(renderRow(it, true)));
+  vt.appendChild(vb);
+  vs.appendChild(vt);
+  root.appendChild(vs);
+
+  DATA.sections.forEach(sec => {
+    const el = document.createElement('section');
+    el.className = 'card';
+    el.innerHTML = '<h2>' + sec.title + '</h2>';
+    sec.groups.forEach(g => {
+      const h3 = document.createElement('h3');
+      h3.className = 'group-title'; h3.textContent = g.name;
+      el.appendChild(h3);
+      const table = document.createElement('table');
+      table.innerHTML = '<thead><tr><th>✓</th><th>品目</th><th>判定</th><th>メモ</th></tr></thead>';
+      const tbody = document.createElement('tbody');
+      g.items.forEach(it => tbody.appendChild(renderRow(it, false)));
+      table.appendChild(tbody);
+      el.appendChild(table);
+    });
+    root.appendChild(el);
+  });
+}
+
+function allItemIds() {
+  const ids = DATA.venueChecks.items.map(i => i.id);
+  DATA.sections.forEach(s => s.groups.forEach(g => g.items.forEach(i => ids.push(i.id))));
+  return ids;
+}
+
+function updateProgress() {
+  const ids = allItemIds();
+  let checked = 0;
+  ids.forEach(id => { if (getItem(id).checked) checked++; });
+  const pct = ids.length ? Math.round(checked / ids.length * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = '確認済み ' + checked + ' / ' + ids.length + '（' + pct + '%）';
+}
+
+function restoreMeta() {
+  if (state.meta) {
+    document.getElementById('inspector').value = state.meta.inspector || '';
+    document.getElementById('inspectDate').value = state.meta.inspectDate || '2026-09-07';
+    document.getElementById('globalMemo').value = state.meta.globalMemo || '';
+  }
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => showPage(tab.dataset.page));
+});
+
+['inspector','inspectDate','globalMemo'].forEach(id => {
+  document.getElementById(id).addEventListener('input', debounce(saveState, 400));
+});
+
+document.getElementById('btnExport').addEventListener('click', () => {
+  saveState();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = '桐ヶ谷斎場_視察_' + (state.meta.inspectDate || '2026-09-07') + '.json';
+  a.click();
+});
+
+document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileImport').click());
+document.getElementById('fileImport').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      state = JSON.parse(r.result);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      restoreMeta(); renderChecklist(); saveState();
+      alert('インポートしました');
+    } catch { alert('読み込み失敗'); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+
+document.getElementById('btnPrint').addEventListener('click', () => window.print());
+document.getElementById('btnClear').addEventListener('click', () => {
+  if (confirm('リセットしますか？')) {
+    state = { meta: {}, items: {} };
+    localStorage.removeItem(STORAGE_KEY);
+    restoreMeta(); renderChecklist(); saveState();
+  }
+});
+
+restoreMeta();
+renderWhyTable();
+renderChecklist();
+updateProgress();
+</script>
+</body>
+</html>
