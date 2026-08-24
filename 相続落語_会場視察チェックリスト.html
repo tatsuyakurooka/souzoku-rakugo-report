@@ -212,6 +212,43 @@
     .meta-grid input, .meta-grid textarea {
       width: 100%; padding: .5rem; border: 1px solid var(--border); border-radius: 4px; font: inherit;
     }
+    .checklist-guide {
+      margin-bottom: 1rem; border-radius: var(--radius-md);
+      border: 1px solid rgba(201, 168, 76, 0.35);
+      background: linear-gradient(135deg, #fffdf8 0%, #fff 100%);
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .checklist-guide summary {
+      padding: .75rem 1rem; cursor: pointer; font-weight: 700; font-size: .92rem;
+      color: var(--accent-dark); list-style: none;
+      display: flex; align-items: center; gap: .5rem;
+      background: linear-gradient(90deg, var(--gold-light) 0%, transparent 100%);
+      user-select: none;
+    }
+    .checklist-guide summary::-webkit-details-marker { display: none; }
+    .checklist-guide summary::before {
+      content: '▸'; font-size: .85rem; color: var(--accent);
+      transition: transform .15s;
+    }
+    .checklist-guide[open] summary::before { transform: rotate(90deg); }
+    .checklist-guide summary::after {
+      content: '折りたたむ'; margin-left: auto; font-size: .75rem; font-weight: 600;
+      color: var(--muted);
+    }
+    .checklist-guide:not([open]) summary::after { content: '開く'; }
+    .checklist-guide-body {
+      padding: .65rem 1rem .85rem 1.15rem; font-size: .88rem; line-height: 1.65;
+      border-top: 1px solid rgba(201, 168, 76, 0.2);
+    }
+    .checklist-guide-body ol {
+      margin: 0; padding-left: 1.2rem;
+    }
+    .checklist-guide-body li { margin-bottom: .4rem; }
+    .checklist-guide-body li::marker { color: var(--accent); font-weight: bold; }
+    .checklist-guide-body .guide-note {
+      margin: .65rem 0 0; padding: .45rem .65rem; font-size: .82rem; color: var(--muted);
+      background: #fafafa; border-radius: var(--radius-sm); border-left: 3px solid #ddd;
+    }
     .toolbar {
       display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem;
       position: sticky; top: 0; background: var(--bg); padding: .5rem 0; z-index: 10;
@@ -507,7 +544,7 @@
     }
     @media print {
       .nav-tabs, .toolbar, .save-status, .why-link { display: none; }
-      .filter-bar { display: none; }
+      .filter-bar, .checklist-guide { display: none; }
       .page { display: none !important; }
       #page-checklist { display: block !important; }
       body { background: #fff; padding: 0; max-width: none; }
@@ -888,6 +925,22 @@
       </div>
     </div>
   </section>
+
+  <details class="checklist-guide" open>
+    <summary>現地下見の使い方</summary>
+    <div class="checklist-guide-body">
+      <ol>
+        <li>まず <strong>「下見必須のみ」</strong> で絞り、現地で確認すべき項目から始めます。</li>
+        <li><strong>会場に確認すること</strong> … 確認結果を「結果」欄にメモします（判定の選択はありません）。</li>
+        <li><strong>準備物・会場設備</strong> … 「必要（持込）」などを選び、必要に応じてメモを残します。</li>
+        <li><span class="must-badge" style="margin-left:0">下見必須</span> バッジはタップで付け外しできます。変更は<strong>自動保存</strong>されます。</li>
+        <li>下見終了後、<strong>「保存・共有」</strong> から JSON を出力すると、チームで結果を共有できます。</li>
+        <li><strong>「チェックリストを印刷」</strong> … チェックリスト部分のみ印刷されます（レポート等は含みません）。</li>
+        <li>項目の意味や背景は <strong>企画・運営の示唆</strong> タブの「チェック項目との対応」を参照してください。</li>
+      </ol>
+      <p class="guide-note">入力内容はこの端末のブラウザに保存されます。別の端末で続ける場合は JSON のエクスポート／インポートを使ってください。</p>
+    </div>
+  </details>
 
   <div class="checklist-sticky">
     <div class="progress-bar"><span id="progressFill" style="width:0%"></span></div>
