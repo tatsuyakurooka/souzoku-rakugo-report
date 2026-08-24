@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Souzoku Rakugo">
+  <defs>
+    <pattern id="gold-lines" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="4" fill="#c9a84c"/>
+      <line x1="0" y1="0" x2="0" y2="4" stroke="#b8923f" stroke-width="0.6" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="32" height="32" rx="5" fill="url(#gold-lines)"/>
+  <path d="M0 0h32v7.5H0z" fill="#1e4d2b"/>
+  <rect x="3" y="9" width="26" height="20" rx="2.5" fill="#fff" stroke="#8b0000" stroke-width="2"/>
+  <circle cx="16" cy="13.5" r="3.2" fill="#2e7d32"/>
+  <circle cx="12.2" cy="17.2" r="2.7" fill="#2e7d32"/>
+  <circle cx="19.8" cy="17.2" r="2.7" fill="#2e7d32"/>
+  <rect x="14.8" y="18.8" width="2.4" height="3.2" rx="0.8" fill="#5d4037"/>
+  <rect x="8" y="23.5" width="16" height="2.2" rx="1.1" fill="#8b0000" opacity="0.85"/>
+</svg>

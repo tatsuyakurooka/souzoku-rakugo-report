@@ -19,4 +19,9 @@ if (-not $htmlFile) {
 Copy-Item $htmlFile.FullName (Join-Path $Public "index.html") -Force
 Copy-Item (Join-Path $Root "image\*") $ImageDir -Force
 
+$favicon = Join-Path $Root "image\favicon.svg"
+if (Test-Path $favicon) {
+  Copy-Item $favicon (Join-Path $Public "favicon.svg") -Force
+}
+
 Write-Host "Synced: $($htmlFile.Name) -> public/index.html"

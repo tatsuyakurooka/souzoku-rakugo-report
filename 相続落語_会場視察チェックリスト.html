@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>相続落語 会場視察ツール（レポート＋チェックリスト）</title>
+  <link rel="icon" href="image/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="image/favicon.svg">
   <style>
     :root {
-      --bg: #faf8f5; --card: #fff; --accent: #8b0000; --accent-light: #f5e6e6;
+      --bg: #faf8f5; --card: #fff; --accent: #8b0000; --accent-dark: #6d0000;
+      --accent-light: #f5e6e6; --gold: #c9a84c; --gold-light: #f5eed8;
       --border: #ddd; --text: #333; --muted: #666; --ok: #2e7d32;
+      --emphasis-bg: rgba(139, 0, 0, 0.1); --emphasis-bg-strong: rgba(139, 0, 0, 0.16);
+      --cl-sticky-toolbar: 7rem;
+      --cl-sticky-h2: 2.75rem;
+      --cl-sticky-h3: 2.5rem;
+      --radius-sm: 6px; --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 14px rgba(139,0,0,.07);
     }
     * { box-sizing: border-box; }
     body {
@@ -16,31 +26,61 @@
       margin: 0; padding: 1rem; max-width: 1100px; margin-inline: auto;
     }
     .site-header {
-      background: var(--card); border-left: 5px solid var(--accent);
-      padding: 1rem 1.25rem; margin-bottom: 0; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      background: linear-gradient(135deg, #fff 0%, #fffaf5 100%);
+      border-left: 5px solid var(--accent);
+      padding: 1rem 1.25rem; margin-bottom: 0;
+      box-shadow: var(--shadow-sm);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     }
-    .site-header h1 { margin: 0 0 .2rem; font-size: 1.3rem; color: var(--accent); }
+    .site-header h1 {
+      margin: 0 0 .35rem; font-size: 1.3rem; font-weight: 800; letter-spacing: .02em;
+      background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 55%, #a0522d 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
     .site-header .sub { margin: 0; color: var(--muted); font-size: .88rem; }
     .nav-tabs {
-      display: flex; flex-wrap: wrap; gap: 0; margin-top: 1rem;
-      border-bottom: 2px solid var(--accent);
+      display: flex; flex-wrap: wrap; gap: .25rem; margin-top: 1rem;
+      border-bottom: 2px solid transparent;
+      border-image: linear-gradient(90deg, var(--accent), var(--gold)) 1;
     }
     .nav-tab {
       padding: .6rem 1.1rem; border: none; background: #f0ebe8;
       cursor: pointer; font: inherit; font-size: .9rem; color: var(--text);
-      border-radius: 6px 6px 0 0; margin-right: 2px;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0; margin-right: 0;
+      transition: background .15s, color .15s, transform .15s;
     }
-    .nav-tab.active { background: var(--accent); color: #fff; font-weight: bold; }
+    @media (max-width: 640px) {
+      body { padding: .5rem; }
+      .site-header { padding: .75rem 1rem; }
+      .site-header h1 { font-size: 1.1rem; }
+      .site-header .sub { font-size: .8rem; }
+      .nav-tab { padding: .55rem .5rem; font-size: .75rem; flex: 1 1 auto; text-align: center; min-height: 44px; }
+      .meta-grid input, .meta-grid textarea, .meta-grid select { font-size: 16px; padding: .65rem .5rem; }
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+      color: #fff; font-weight: bold;
+      box-shadow: 0 2px 8px rgba(139,0,0,.25);
+    }
     .nav-tab:hover:not(.active) { background: var(--accent-light); }
     .page { display: none; padding-top: 1.25rem; }
     .page.active { display: block; }
     section.card {
-      background: var(--card); margin-bottom: 1.25rem; border-radius: 6px;
-      box-shadow: 0 1px 4px rgba(0,0,0,.06); overflow: hidden;
+      background: var(--card); margin-bottom: 1.25rem; border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm); overflow: hidden;
+      border: 1px solid rgba(0,0,0,.04);
     }
     section.card h2 {
-      margin: 0; padding: .75rem 1rem; background: var(--accent-light);
-      font-size: 1.05rem; color: var(--accent); border-bottom: 1px solid var(--border);
+      margin: 0; padding: .8rem 1rem .8rem .85rem;
+      background: linear-gradient(90deg, var(--accent-light) 0%, #fff 85%);
+      font-size: 1.05rem; font-weight: 800; color: var(--accent-dark);
+      border-bottom: 1px solid rgba(139,0,0,.08);
+      display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+      letter-spacing: .01em;
+    }
+    section.card h2::before {
+      content: ''; flex-shrink: 0; width: 4px; height: 1.15em; border-radius: 2px;
+      background: linear-gradient(180deg, var(--accent) 0%, var(--gold) 100%);
     }
     section.card h3 {
       margin: 1rem 1rem .5rem; font-size: .95rem; color: #5c4033;
@@ -48,24 +88,127 @@
     .card-body { padding: .75rem 1rem 1rem; }
     .card-body ul { margin: .5rem 0; padding-left: 1.25rem; }
     .card-body p { margin: .5rem 0; }
+    .card-body li { margin-bottom: .35rem; }
+    .card-body li::marker { color: var(--accent); }
+    /* 本文の強調（モダンなマーカー風） */
+    .card-body strong {
+      font-weight: 650; color: var(--accent-dark);
+      background: linear-gradient(transparent 55%, var(--emphasis-bg) 55%);
+      box-decoration-break: clone; -webkit-box-decoration-break: clone;
+      padding: 0 .12em;
+    }
+    .lead {
+      font-size: 1rem; line-height: 1.7; color: var(--text);
+      padding: .65rem .85rem; margin-bottom: .75rem;
+      background: linear-gradient(90deg, var(--gold-light) 0%, transparent 100%);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--gold);
+    }
+    .note {
+      font-size: .9rem; color: var(--muted); line-height: 1.6;
+      padding: .5rem .75rem; margin: .5rem 0;
+      background: #fafafa; border-radius: var(--radius-sm);
+      border-left: 3px solid #ddd;
+    }
+    .note-warn {
+      background: #fff8f0; border-left-color: var(--gold);
+      color: #5c4a32;
+    }
+    .title-badge {
+      display: inline-flex; align-items: center;
+      padding: .15rem .55rem; font-size: .68rem; font-weight: 800;
+      letter-spacing: .06em; text-transform: uppercase;
+      color: #fff; background: linear-gradient(135deg, var(--accent) 0%, #b22222 100%);
+      border-radius: 999px; box-shadow: 0 1px 4px rgba(139,0,0,.3);
+      vertical-align: middle;
+    }
+    .title-badge.gold {
+      background: linear-gradient(135deg, #a67c00 0%, var(--gold) 100%);
+      color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.15);
+    }
+    .title-note {
+      font-size: .78rem; font-weight: 600; color: var(--muted);
+    }
+    .summary {
+      margin-top: .75rem; padding: .65rem .85rem;
+      background: linear-gradient(90deg, var(--accent-light) 0%, transparent 100%);
+      border-radius: var(--radius-sm); border-left: 3px solid var(--accent);
+      font-size: .92rem;
+    }
+    .card-body h3 {
+      display: flex; align-items: center; gap: .45rem;
+      margin: 1.25rem 0 .55rem; padding: .4rem .75rem;
+      font-size: .92rem; font-weight: 700; color: #5c4033;
+      background: linear-gradient(90deg, #f8f4f0 0%, transparent 100%);
+      border-left: 3px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .card-body h3::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0; opacity: .7;
+    }
     table { width: 100%; border-collapse: collapse; font-size: .9rem; }
     th, td { padding: .55rem .7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { background: #fafafa; text-align: left; }
+    th { background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%); text-align: left; font-weight: 700; }
     .report-img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--border); }
     .img-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .75rem; margin: .75rem 0; }
     .img-grid figcaption { font-size: .8rem; color: var(--muted); margin-top: .25rem; }
-    .compare-table td:first-child { font-weight: 600; white-space: nowrap; }
-    .highlight { background: #fff8e1; padding: .75rem 1rem; border-left: 4px solid #f9a825; margin: .75rem 0; font-size: .92rem; }
-    .why-link {
-      color: var(--accent); cursor: pointer; text-decoration: underline; font-size: .85rem;
-      white-space: nowrap;
+    .fig-caption {
+      text-align: center; margin-top: .5rem; font-size: .82rem; color: var(--muted);
+      padding: .25rem .5rem;
     }
-    .why-link:hover { opacity: .8; }
+    .kv-table td { font-weight: 500; }
+    .compare-table thead th {
+      background: linear-gradient(180deg, var(--accent-light) 0%, #fff 100%);
+      color: var(--accent-dark); font-weight: 800; font-size: .85rem;
+    }
+    .compare-table thead th:first-child { background: #f5f5f5; color: var(--muted); }
+    .compare-table tbody tr:nth-child(even) td { background: #fffcf8; }
+    .compare-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .kv-table th {
+      font-size: .75rem; font-weight: 800; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .highlight {
+      position: relative; margin: .75rem 0; padding: .9rem 1rem .9rem 1.15rem;
+      font-size: .92rem; line-height: 1.65;
+      background: linear-gradient(135deg, #fffdf8 0%, #fff9ee 100%);
+      border: 1px solid rgba(201, 168, 76, 0.35); border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .highlight::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+      background: linear-gradient(180deg, var(--gold) 0%, #e6b422 100%);
+    }
+    .highlight-primary {
+      background: linear-gradient(135deg, #fff6f6 0%, #fffbf0 100%);
+      border-color: rgba(139, 0, 0, 0.18);
+    }
+    .highlight-primary::before {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--gold) 100%);
+    }
+    .highlight-primary > p:first-child::first-line { font-weight: 700; color: var(--accent-dark); }
+    .highlight ol { margin: .5rem 0 0; padding-left: 1.25rem; }
+    .highlight ol li { margin-bottom: .35rem; }
+    .highlight ol li::marker { color: var(--accent); font-weight: bold; }
+    .highlight .note {
+      background: rgba(255,255,255,.55); margin: .75rem 0 0;
+      border-left-color: var(--gold);
+    }
+    .why-link {
+      color: var(--accent); cursor: pointer; text-decoration: none; font-size: .85rem;
+      white-space: nowrap; font-weight: 600;
+      border-bottom: 1px solid rgba(139,0,0,.35);
+      transition: color .15s, border-color .15s;
+    }
+    .why-link:hover { color: var(--accent-dark); border-bottom-color: var(--accent); }
     .meta-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: .75rem; margin-bottom: 1rem;
     }
-    .meta-grid label { display: block; font-size: .85rem; font-weight: bold; margin-bottom: .25rem; }
+    .meta-grid label {
+      display: block; font-size: .85rem; font-weight: 700; margin-bottom: .25rem;
+      color: var(--accent-dark); letter-spacing: .02em;
+    }
     .meta-grid input, .meta-grid textarea {
       width: 100%; padding: .5rem; border: 1px solid var(--border); border-radius: 4px; font: inherit;
     }
@@ -77,18 +220,67 @@
       padding: .5rem 1rem; border: 1px solid var(--border); background: var(--card);
       border-radius: 4px; cursor: pointer; font: inherit; font-size: .9rem;
     }
-    .toolbar button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .save-status { font-size: .85rem; color: var(--muted); align-self: center; margin-left: auto; }
-    section.card h3.group-title {
-      margin: 0; padding: .6rem 1rem; font-size: .95rem;
-      background: #f5f5f5; border-bottom: 1px solid var(--border);
+    .toolbar button.primary {
+      background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+      color: #fff; border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(139,0,0,.2);
     }
-    .hint { padding: .75rem 1rem; font-size: .85rem; color: var(--muted); background: #fffef5; border-bottom: 1px solid var(--border); }
+    .save-status { font-size: .85rem; color: var(--muted); align-self: center; margin-left: auto; }
+    .checklist-sticky {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg); padding: .5rem 0 .65rem;
+      margin-bottom: .5rem; border-bottom: 1px solid var(--border);
+    }
+    .checklist-sticky .progress-bar { height: 8px; }
+    .checklist-sticky #progressText { margin: .4rem 0 0; font-size: .88rem; font-weight: 600; color: var(--accent); }
+    .checklist-sticky .toolbar { position: static; margin-bottom: 0; padding: .5rem 0 0; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: .25rem 0; }
+    .table-wrap.has-scroll-hint {
+      background: linear-gradient(90deg, #fff 0%, transparent 8%), linear-gradient(270deg, #fff 0%, transparent 8%);
+      background-size: 100% 100%; background-repeat: no-repeat;
+    }
+    .kv-table th { width: 7rem; white-space: nowrap; }
+    .field-label {
+      display: none; font-size: .78rem; font-weight: bold; color: var(--muted); margin-bottom: .25rem;
+    }
+    section.card h3.group-title {
+      margin: 0; padding: .65rem 1rem .65rem .85rem; font-size: .92rem; font-weight: 700;
+      background: linear-gradient(90deg, #f3f0ec 0%, #fafafa 100%);
+      border-bottom: 1px solid var(--border); color: #5c4033;
+      display: flex; align-items: center; gap: .45rem;
+    }
+    section.card h3.group-title::before {
+      content: ''; width: 8px; height: 8px; border-radius: 2px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+      flex-shrink: 0;
+    }
+    .hint {
+      padding: .75rem 1rem .75rem 2.2rem; font-size: .85rem; color: #5c5348;
+      background: linear-gradient(90deg, #fffef8 0%, #fff 100%);
+      border-bottom: 1px solid rgba(201,168,76,.25);
+      position: relative; line-height: 1.55;
+    }
+    .hint::before {
+      content: 'i'; position: absolute; left: .75rem; top: .72rem;
+      width: 1.15rem; height: 1.15rem; line-height: 1.15rem; text-align: center;
+      font-size: .72rem; font-weight: 800; font-style: normal;
+      color: var(--gold); background: rgba(201,168,76,.15); border-radius: 50%;
+    }
+    tr.why-cat td {
+      background: linear-gradient(90deg, #f5f0eb 0%, #fafafa 100%);
+      font-weight: 800; color: var(--accent-dark);
+      padding: .7rem .85rem; border-bottom: 1px solid var(--border);
+    }
+    tr.why-cat-key td {
+      background: linear-gradient(90deg, #fff0f0 0%, #fffbf0 100%);
+      border-left: 3px solid var(--accent);
+    }
+    tr.why-cat .why-cat-note { font-weight: normal; color: var(--muted); font-size: .82rem; margin-left: .5rem; }
     tr:hover td { background: #fffcf8; }
     tr.done td { background: #f1f8f1; }
     tr.flash td { animation: flash 1.5s ease; }
     @keyframes flash { 0%,100%{ background: inherit; } 30%,70%{ background: #fff3cd; } }
-    .item-name { font-weight: 600; }
+    .item-name { font-weight: 700; color: var(--accent-dark); }
     .item-note { font-size: .82rem; color: var(--muted); }
     select.status { width: 100%; min-width: 110px; padding: .35rem; font: inherit; border: 1px solid var(--border); border-radius: 4px; }
     select.status.need { border-color: var(--accent); background: #fff5f5; }
@@ -96,18 +288,258 @@
     select.status.venue { border-color: var(--ok); background: #f1f8f1; }
     select.status.local { border-color: #1565c0; background: #e3f2fd; }
     input.memo { width: 100%; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: 4px; font: inherit; }
-    input[type="checkbox"] { width: 1.1rem; height: 1.1rem; cursor: pointer; }
-    .progress-bar { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
-    .progress-bar span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+    input[type="checkbox"] {
+      width: 1.35rem; height: 1.35rem; min-width: 1.35rem; cursor: pointer; accent-color: var(--accent);
+    }
+    .cell-check { width: 2.5rem; text-align: center; vertical-align: top; }
+    .cell-check label.check-hit {
+      display: flex; align-items: center; justify-content: center;
+      min-width: 44px; min-height: 44px; margin: -.5rem; cursor: pointer;
+    }
+    .progress-bar { height: 6px; background: #eee; border-radius: 999px; overflow: hidden; }
+    .progress-bar span {
+      display: block; height: 100%;
+      background: linear-gradient(90deg, var(--accent-dark) 0%, var(--accent) 60%, var(--gold) 100%);
+      transition: width .3s; border-radius: 999px;
+    }
     .legend {
-      display: flex; flex-wrap: wrap; gap: .75rem; padding: .75rem 1rem;
-      font-size: .82rem; color: var(--muted); background: var(--card);
-      border-radius: 6px; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+      display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center;
+      font-size: .82rem; color: var(--muted); padding: .65rem .85rem; margin-bottom: .75rem;
+      background: linear-gradient(90deg, #fffef8 0%, #fff 100%);
+      border: 1px solid rgba(201,168,76,.2); border-radius: var(--radius-sm);
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .legend strong { font-size: .8rem; color: var(--text); }
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+      margin-bottom: .75rem; padding: .65rem .85rem;
+      background: var(--card); border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    }
+    .filter-bar .filter-label { font-size: .85rem; font-weight: bold; color: var(--muted); margin-right: .25rem; }
+    .filter-btn {
+      padding: .4rem .85rem; border: 1px solid var(--border); background: #fff;
+      border-radius: 4px; cursor: pointer; font: inherit; font-size: .85rem; min-height: 40px;
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+      color: #fff; border-color: var(--accent); font-weight: bold;
+      box-shadow: 0 2px 6px rgba(139,0,0,.2);
+    }
+    .filter-btn:hover:not(.active) { background: var(--accent-light); }
+    .filter-count { font-size: .82rem; color: var(--muted); margin-left: auto; }
+    .must-badge {
+      display: inline-block; margin-left: .4rem; padding: .12rem .45rem;
+      font-size: .65rem; font-weight: 800; letter-spacing: .04em;
+      color: #fff; background: linear-gradient(135deg, var(--accent) 0%, #b22222 100%);
+      border-radius: 999px; vertical-align: middle; white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(139,0,0,.25);
+    }
+    .must-toggle {
+      display: inline-block; margin-left: .4rem; padding: .25rem .5rem;
+      font-size: .72rem; font-weight: bold; border: 1px solid var(--border);
+      border-radius: 3px; background: #fff; color: var(--muted); cursor: pointer;
+      vertical-align: middle; white-space: nowrap; font: inherit; min-height: 32px;
+    }
+    .must-toggle.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .must-toggle:hover { opacity: .88; }
+    .item-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    #sections .is-hidden-by-filter { display: none !important; }
+    #sections section.card.is-empty-filter,
+    #sections h3.group-title.is-empty-filter,
+    #sections .checklist-table.is-empty-filter { display: none !important; }
+    /* チェックリスト: 段階固定見出し（ツールバー → h2 → h3 → 表ヘッダ） */
+    #page-checklist #sections section.card { overflow: visible; }
+    #page-checklist #sections section.card > h2 {
+      position: sticky;
+      top: var(--cl-sticky-toolbar);
+      z-index: 25;
+      box-shadow: 0 2px 4px rgba(0,0,0,.06);
+    }
+    #page-checklist #sections h3.group-title {
+      position: sticky;
+      top: calc(var(--cl-sticky-toolbar) + var(--cl-sticky-h2));
+      z-index: 20;
+      box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    }
+    @media (min-width: 641px) {
+      #page-checklist #sections .hint + .checklist-table thead th {
+        position: sticky;
+        top: calc(var(--cl-sticky-toolbar) + var(--cl-sticky-h2));
+        z-index: 15;
+        box-shadow: 0 1px 0 var(--border);
+      }
+      #page-checklist #sections h3.group-title + .checklist-table thead th {
+        position: sticky;
+        top: calc(var(--cl-sticky-toolbar) + var(--cl-sticky-h2) + var(--cl-sticky-h3));
+        z-index: 15;
+        box-shadow: 0 1px 0 var(--border);
+      }
     }
     footer { text-align: center; padding: 2rem 1rem; font-size: .82rem; color: var(--muted); }
+    footer a { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(139,0,0,.25); }
+    footer a:hover { border-bottom-color: var(--accent); }
+    @media (max-width: 640px) {
+      .toolbar { gap: .4rem; }
+      .toolbar > button { flex: 1 1 calc(50% - .25rem); min-height: 44px; font-size: .88rem; }
+      .toolbar .save-status { width: 100%; margin: .25rem 0 0; text-align: center; margin-left: 0; }
+      .legend { font-size: .78rem; gap: .5rem; padding: .65rem .75rem; }
+      .filter-bar { gap: .4rem; padding: .55rem .65rem; }
+      .filter-btn { flex: 1 1 auto; min-height: 44px; font-size: .82rem; }
+      .filter-count { width: 100%; margin-left: 0; text-align: center; }
+      #page-checklist #sections section.card > h2 {
+        top: var(--cl-sticky-toolbar);
+      }
+      #page-checklist #sections h3.group-title {
+        top: calc(var(--cl-sticky-toolbar) + var(--cl-sticky-h2));
+      }
+      select.status, input.memo { font-size: 16px; padding: .65rem .5rem; min-height: 44px; }
+      input[type="checkbox"] { width: 1.5rem; height: 1.5rem; min-width: 1.5rem; }
+      .must-toggle { min-height: 44px; padding: .4rem .65rem; font-size: .78rem; }
+      .field-label { display: block; }
+      #sections .checklist-table { border: none; }
+      #sections .checklist-table thead { display: none; }
+      #sections .checklist-table tbody tr {
+        display: grid; gap: .5rem .75rem; padding: .85rem;
+        margin-bottom: .65rem; border: 1px solid var(--border); border-radius: 8px;
+        background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      }
+      #sections .checklist-table tbody tr[data-venue="true"] {
+        grid-template-columns: auto 1fr;
+        grid-template-areas: "check item" "result result";
+      }
+      #sections .checklist-table tbody tr:not([data-venue="true"]) {
+        grid-template-columns: auto 1fr;
+        grid-template-areas: "check item" "status status" "memo memo";
+      }
+      #sections .checklist-table tbody tr.done { background: #f1f8f1; border-color: #c8e6c9; }
+      #sections .checklist-table tbody td {
+        display: block; border: none; padding: 0;
+      }
+      #sections .checklist-table .cell-check { grid-area: check; align-self: start; width: auto; }
+      #sections .checklist-table .cell-item { grid-area: item; }
+      #sections .checklist-table .cell-status { grid-area: status; }
+      #sections .checklist-table .cell-memo { grid-area: memo; }
+      #sections .checklist-table .cell-result { grid-area: result; }
+      #sections .checklist-table tbody tr:hover td { background: transparent; }
+      #sections .checklist-table tbody tr.flash { animation: flash-card 1.5s ease; }
+      @keyframes flash-card { 0%,100%{ box-shadow: 0 1px 3px rgba(0,0,0,.06); } 30%,70%{ box-shadow: 0 0 0 3px #fff3cd; } }
+
+      /* キー・値表（日時・基本情報など） */
+      .kv-table { border: none; }
+      .kv-table tbody tr {
+        display: block; padding: .75rem .85rem; margin-bottom: .55rem;
+        border: 1px solid var(--border); border-radius: 8px; background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,.05);
+      }
+      .kv-table tbody tr:last-child { margin-bottom: 0; }
+      .kv-table th, .kv-table td { display: block; border: none; padding: 0; width: auto; }
+      .kv-table th { background: transparent; font-size: .78rem; color: var(--muted); margin-bottom: .2rem; white-space: normal; }
+      .kv-table td { font-size: .92rem; }
+
+      /* 多列表 → 1行1カード */
+      .row-cards-table { border: none; }
+      .row-cards-table thead { display: none; }
+      .row-cards-table tbody tr {
+        display: block; padding: .85rem; margin-bottom: .65rem;
+        border: 1px solid var(--border); border-radius: 8px; background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      }
+      .row-cards-table tbody tr:last-child { margin-bottom: 0; }
+      .row-cards-table tbody td {
+        display: block; border: none; padding: .35rem 0;
+      }
+      .row-cards-table tbody td::before {
+        content: attr(data-label);
+        display: block; font-size: .75rem; font-weight: bold; color: var(--muted); margin-bottom: .15rem;
+      }
+      .row-cards-table tbody td:first-child {
+        font-size: 1rem; font-weight: bold; color: var(--accent); padding-bottom: .5rem;
+        margin-bottom: .35rem; border-bottom: 1px solid var(--border);
+      }
+      .row-cards-table tbody td:first-child::before { display: none; }
+
+      /* 比較表（2つの会場の違い） */
+      .compare-table { border: none; }
+      .compare-table thead { display: none; }
+      .compare-table tbody tr {
+        display: block; padding: .85rem; margin-bottom: .65rem;
+        border: 1px solid var(--border); border-radius: 8px; background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      }
+      .compare-table tbody tr:last-child { margin-bottom: 0; }
+      .compare-table tbody tr > td:first-child {
+        display: block; font-weight: bold; color: var(--accent);
+        padding-bottom: .5rem; margin-bottom: .35rem; border-bottom: 1px solid var(--border);
+        white-space: normal;
+      }
+      .compare-table tbody tr > td:not(:first-child) {
+        display: block; border: none; padding: .35rem 0;
+      }
+      .compare-table tbody tr > td[data-label]::before {
+        content: attr(data-label);
+        display: block; font-size: .75rem; font-weight: bold; color: var(--muted); margin-bottom: .15rem;
+      }
+
+      /* なぜ確認するか */
+      .why-table { border: none; }
+      .why-table thead { display: none; }
+      .why-table tbody tr.why-cat { display: block; margin: 1rem 0 .35rem; border: none; background: transparent; box-shadow: none; padding: 0; }
+      .why-table tbody tr.why-cat td { padding: .5rem 0; border: none; font-size: .9rem; }
+      .why-table tbody tr:not(.why-cat) {
+        display: block; padding: .85rem; margin-bottom: .55rem;
+        border: 1px solid var(--border); border-radius: 8px; background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      }
+      .why-table tbody tr:not(.why-cat) td {
+        display: block; border: none; padding: .25rem 0;
+      }
+      .why-table tbody tr:not(.why-cat) td:first-child {
+        font-weight: bold; font-size: .95rem; padding-bottom: .35rem;
+      }
+      .why-table tbody tr:not(.why-cat) td:nth-child(2)::before {
+        content: '視察で分かったこと';
+        display: block; font-size: .75rem; font-weight: bold; color: var(--muted); margin: .35rem 0 .15rem;
+      }
+      .why-table tbody tr:not(.why-cat) td:last-child { padding-top: .5rem; }
+      .why-table .why-link { display: inline-block; min-height: 44px; line-height: 44px; }
+    }
     @media print {
       .nav-tabs, .toolbar, .save-status, .why-link { display: none; }
-      .page { display: block !important; }
+      .filter-bar { display: none; }
+      .page { display: none !important; }
+      #page-checklist { display: block !important; }
+      body { background: #fff; padding: 0; max-width: none; }
+      .site-header { box-shadow: none; border-left-width: 3px; margin-bottom: 1rem; }
+      .site-header .sub { display: none; }
+      .site-header h1 { font-size: 1.1rem; }
+      .page { padding-top: 0; }
+      .checklist-sticky { position: static; padding: 0; margin-bottom: .75rem; border-bottom: none; }
+      .progress-bar, #progressText { display: none; }
+      section.card { box-shadow: none; border: 1px solid var(--border); margin-bottom: .75rem; }
+      section.card h2 { padding: .55rem .8rem; }
+      section.card h2::before { display: none; }
+      .site-header h1 {
+        color: var(--accent); background: none;
+        -webkit-background-clip: unset; background-clip: unset;
+      }
+      .card-body strong { background: none; color: inherit; font-weight: 700; }
+      .highlight, .highlight-primary { box-shadow: none; border-radius: 4px; }
+      .highlight::before, .highlight-primary::before { display: none; }
+      .title-badge { box-shadow: none; }
+      .card-body h3 { background: none; border-left: 2px solid var(--border); padding-left: .5rem; }
+      .card-body h3::before { display: none; }
+      .summary { background: #fafafa; border-left-width: 2px; }
+      .card-body { padding: .6rem .8rem .75rem; }
+      .meta-grid { gap: .5rem; margin-bottom: 0; }
+      .legend { box-shadow: none; margin-bottom: .75rem; padding: .5rem .8rem; }
+      th, td { padding: .4rem .5rem; }
+      #page-checklist #sections section.card > h2,
+      #page-checklist #sections h3.group-title,
+      #page-checklist #sections .checklist-table thead th {
+        position: static; box-shadow: none;
+      }
     }
   </style>
 </head>
@@ -119,7 +551,7 @@
   <nav class="nav-tabs" role="tablist">
     <button type="button" class="nav-tab active" data-page="page-intro" role="tab">はじめに</button>
     <button type="button" class="nav-tab" data-page="page-report" role="tab">視察レポート</button>
-    <button type="button" class="nav-tab" data-page="page-why" role="tab">なぜ確認するか</button>
+    <button type="button" class="nav-tab" data-page="page-insights" role="tab">企画・運営の示唆</button>
     <button type="button" class="nav-tab" data-page="page-checklist" role="tab">チェックリスト</button>
   </nav>
 </div>
@@ -129,28 +561,47 @@
   <section class="card">
     <h2>このツールについて</h2>
     <div class="card-body">
-      <p>相続落語を主催するにあたり、2026年8月22日に<strong>第41回アルスくらしき寄席</strong>（倉敷市芸文館 アイシアター）を視察しました。本ツールは、その学びをもとに<strong>桐ヶ谷斎場</strong>（160席・2部屋連結）の下見（9月7日予定）に使うためのものです。</p>
+      <p class="lead">相続落語を主催するにあたり、2026年8月22日に<strong>第41回アルスくらしき寄席</strong>（倉敷市芸文館 アイシアター）を視察しました。本ツールは、その学びをもとに<strong>桐ヶ谷斎場</strong>（160席・2部屋連結）の下見（9月7日予定）に使うためのものです。</p>
+      <p class="note note-warn">第41回の視察は<strong>客席側からの観察</strong>が中心です。楽屋・袖・演者待機は未確認のため、桐ヶ谷斎場ではチェックリストの該当項目を必ず見てください。</p>
       <div class="highlight">
-        <strong>使い方：</strong>
-        <ol style="margin:.5rem 0 0;padding-left:1.25rem">
-          <li><strong>視察レポート</strong> … 寄席視察で何を見たか（写真付き）</li>
-          <li><strong>なぜ確認するか</strong> … チェック項目と視察所感の対応表</li>
+        <strong>使い方</strong>
+        <ol>
+          <li><strong>視察レポート</strong> … 寄席視察で何を見たか（観察記録・写真付き）</li>
+          <li><strong>企画・運営の示唆</strong> … 方針・解釈と、チェック項目への対応表</li>
           <li><strong>チェックリスト</strong> … 桐ヶ谷斎場で必要／不要を判定・メモ</li>
         </ol>
       </div>
     </div>
   </section>
   <section class="card">
+    <h2>視察したイベント</h2>
+    <div class="card-body">
+      <figure style="max-width:360px;margin:0 auto 1rem">
+        <img class="report-img" src="image/第41回アルスくらしき寄席_チラシ.jpg" alt="第41回アルスくらしき寄席 チラシ" style="max-height:520px;width:auto;display:block;margin:0 auto">
+        <figcaption class="fig-caption">第41回 アルスくらしき寄席 チラシ</figcaption>
+      </figure>
+      <table class="kv-table">
+        <tbody>
+        <tr><th>日時</th><td>令和8年8月22日（土）開場 13:30／開演 14:00</td></tr>
+        <tr><th>会場</th><td>倉敷市芸文館 アイシアター</td></tr>
+        <tr><th>出演</th><td>桂 笑金／笑福亭 飛梅／林家 卯三郎／揚野 バンリ（お笑い曲芸）／月亭 文都</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
     <h2>2つの会場の違い</h2>
     <div class="card-body">
       <table class="compare-table">
-        <tr><th></th><th>アルスくらしき寄席（視察済）</th><th>相続落語（予定）</th></tr>
+        <thead><tr><th></th><th>アルスくらしき寄席（視察済）</th><th>相続落語（予定）</th></tr></thead>
+        <tbody>
         <tr><td>会場</td><td>倉敷市芸文館 アイシアター</td><td>桐ヶ谷斎場</td></tr>
         <tr><td>形式</td><td>劇場</td><td>斎場（2部屋連結）</td></tr>
         <tr><td>席数</td><td>176席</td><td>160席</td></tr>
         <tr><td>ステージ</td><td>床50cm＋高座30cm＋座布団5cm ≒ 85cm</td><td>要確認・持込の可能性</td></tr>
+        </tbody>
       </table>
-      <p style="margin-top:1rem">劇場では当たり前の設備・高さが、斎場では<strong>主催側の確認と準備</strong>が必要になります。チェックリストは「視察で何を聞くべきか」を具体化したものです。</p>
+      <p class="note">劇場では当たり前の設備・高さが、斎場では<strong>主催側の確認と準備</strong>が必要になります。詳細な示唆は<strong>企画・運営の示唆</strong>タブ、現地確認項目は<strong>チェックリスト</strong>タブを参照してください。</p>
     </div>
   </section>
 </div>
@@ -160,11 +611,13 @@
   <section class="card">
     <h2>基本情報</h2>
     <div class="card-body">
-      <table>
+      <table class="kv-table">
+        <tbody>
         <tr><th>日付</th><td>令和8年8月22日（土）</td></tr>
         <tr><th>会場</th><td>倉敷市芸文館 アイシアター</td></tr>
         <tr><th>開場 / 開演</th><td>13:30 / 14:00（約30分）</td></tr>
         <tr><th>着席率</th><td>8〜9割</td></tr>
+        </tbody>
       </table>
     </div>
   </section>
@@ -172,18 +625,22 @@
   <section class="card">
     <h2>出演者・演目</h2>
     <div class="card-body">
-      <table>
-        <tr><th>演者</th><th>演目</th><th>備考</th></tr>
-        <tr><td>桂 笑金</td><td>のっぺらぼう</td><td>1部</td></tr>
-        <tr><td>笑福亭 飛梅</td><td>秘伝書</td><td>1部</td></tr>
-        <tr><td>林家 卯三郎</td><td>蛇含草</td><td>1部</td></tr>
-        <tr><td>揚野 バンリ</td><td>お笑い曲芸</td><td>2部・約15分</td></tr>
-        <tr><td>月亭 文都</td><td>七度狐</td><td>2部・トリ・約30分</td></tr>
+      <table class="row-cards-table">
+        <thead><tr><th>演者</th><th>演目</th><th>時間</th><th>備考</th><th>枕</th></tr></thead>
+        <tbody>
+        <tr><td>桂 笑金</td><td>のっぺらぼう</td><td>14:00〜</td><td>1部・約15〜18分</td><td>妖怪検定2級を保持。地方の妖怪ネタ</td></tr>
+        <tr><td>笑福亭 飛梅</td><td>秘伝書</td><td>14:15頃〜</td><td>1部・約15〜18分（前演目から約15分後）</td><td>元とび職ヤンキー。暴走族のエンジンふかし</td></tr>
+        <tr><td>林家 卯三郎</td><td>蛇含草</td><td>14:30頃〜</td><td>1部・約15〜18分（開演から約30分）</td><td>元獣医。「本名は草彅剛です」というつかみ。チラシは似ているが本人は微妙</td></tr>
+        <tr><td>揚野 バンリ</td><td>お笑い曲芸</td><td>休憩後</td><td>2部・約15分</td><td>曲芸の練習に没頭しすぎて遊ぶことせずに青春時代を過ごす。そして友達が1人もできなかった</td></tr>
+        <tr><td>月亭 文都</td><td>七度狐</td><td>—</td><td>2部・トリ・約30分</td><td>大トリ。ガキの使いでおなじみ、月亭方正（山崎方正）を弟子に持つ</td></tr>
+        </tbody>
       </table>
+      <p class="note">1部は各演目が約15〜18分。演目の切り替え（暗転・出囃子）を含め、おおむね15〜18分間隔で次の演目に移っていた。</p>
       <figure style="margin-top:1rem">
         <img class="report-img" src="image/演目.jpg" alt="演目表" style="max-height:320px">
         <figcaption>演目表（会場掲示）</figcaption>
       </figure>
+      <p class="note">写真内では、<strong>曲芸以外の演目名は手書き</strong>になっている。前の演者の枕と話す内容が似ている場合、持ちネタから重複しないネタに差し替え、似た話が連続するのを防ぐため。演目は事前に決まっておらず、当日に手書きで書き込んでいるとのこと。</p>
     </div>
   </section>
 
@@ -191,14 +648,14 @@
     <h2>会場・客席（176席）</h2>
     <div class="card-body">
       <ul>
-        <li>椅子を並べた指定席。背もたれに「●列●番」札</li>
-        <li>席間隔が狭く、<strong>隣と肘が当たる</strong></li>
-        <li>椅子が<strong>固い</strong>。客席用座布団（気休め程度）・ひざ掛けあり</li>
-        <li>座布団上にアンケート（鉛筆付）＋チラシ</li>
-        <li>入口1つ。禁止事項案内（撮影禁止・電源オフ）</li>
-        <li>スタッフ4名（当日券・もぎり・案内・カメラ）。全員和柄はっぴ</li>
-        <li>客層は50〜80代が約8割。開場10分でほぼ満席</li>
-        <li>アナウンス2回（15分前・3分前）</li>
+        <li>客席は2列×18席と7列×20席の合計176席。劇場の客席エリアに椅子を並べただけのシンプルな構成で、指定席制。各椅子の背もたれには「●列●番」の札が貼られており、客は札を見ながら自分の席を探して着席する。</li>
+        <li>席と席の間隔が狭く、着席すると<strong>隣の客と肘が当たる</strong>ほど距離が近い。多少椅子が固くても姿勢を変えられれば耐えやすかったが、<strong>近すぎて姿勢を変えられない</strong>ことが長時間の視聴を辛くしていた。1部の後半（林家 卯三郎「蛇含草」14:30頃〜、開演から約30分経過あたり）からは客席がもぞもぞし始め、この視聴環境は大トリの盛り上がり不足にも影響したと思われる。</li>
+        <li>椅子自体は<strong>硬く</strong>、長時間座るとお尻が痛くなりやすい。客席用の座布団（ホームセンター系の安価なもので、気休め程度）が各席に敷かれ、ひざ掛けも用意されていた。ひざ掛けを膝にかけている客も数名いた。</li>
+        <li>各席の座布団の上には、アンケート用紙（鉛筆付き）と、第42回寄席の告知チラシなど会場の他イベントの資料が置かれていた。アンケートは回収コーナーにバスケットと鉛筆が置かれ、客が出口付近で投函する形だった。</li>
+        <li>入口は1か所のみで、当日券の販売とチケットもぎりが行われる受付エリアがある。入口付近には、スマホでの撮影禁止や電源オフを促す禁止事項の案内板が掲示されていた。</li>
+        <li>スタッフは4名（当日券販売1名・チケットもぎり1名・会場案内1名・カメラマン1名）で、全員が和柄のはっぴを着用しており、客から一目でスタッフだと分かった。席数が多いため指定席の場所が分かりにくい客もおり、案内係が席まで手を貸す場面もあった。</li>
+        <li>客層は50〜80代が約8割を占め、年配の客が多い。開場から約10分で席がほぼ埋まり、最終的には8〜9割の着席率だった。足の悪い客も数名いたが、早めに会場に入る客が多く、受付周りは慌ただしくはなかった。</li>
+        <li>開演前にアナウンスが2回（15分前・3分前）流された。残り時間の案内に加え、同会場内で次回イベントのチケットが販売中であることや、禁止事項（撮影禁止・電源オフなど）が繰り返し伝えられた。</li>
       </ul>
       <div class="img-grid">
         <figure><img class="report-img" src="image/アンケート用紙.jpg" alt="アンケート"><figcaption>アンケート回収</figcaption></figure>
@@ -220,7 +677,7 @@
         <li>同シリーズの他イベントチラシ（音楽会・子ども向け・ミュージカル等）</li>
         <li>公演プログラム・案内系の印刷物</li>
       </ul>
-      <p>相続落語でも <strong>次回告知・関連イベント・申込書類</strong> の配布を検討。</p>
+      <p class="note">相続落語での配布・誘導の考え方は<strong>企画・運営の示唆</strong>タブを参照。</p>
     </div>
   </section>
 
@@ -232,12 +689,14 @@
         <figure><img class="report-img" src="image/ステージ全景_2.jpg" alt="ステージ斜め"><figcaption>ステージ（斜め）</figcaption></figure>
       </div>
       <p>めくり・高座・朱色布・マイク・マイク置き台（拍子木演出）・無地屏風・パーティション</p>
-      <table style="margin-top:.75rem">
-        <tr><th>要素</th><th>高さ</th></tr>
+      <table class="row-cards-table" style="margin-top:.75rem">
+        <thead><tr><th>要素</th><th>高さ</th></tr></thead>
+        <tbody>
         <tr><td>ステージ床</td><td>50cm</td></tr>
         <tr><td>高座</td><td>30cm</td></tr>
         <tr><td>厚めの座布団</td><td>5cm</td></tr>
         <tr><td><strong>合計</strong></td><td><strong>約85cm</strong></td></tr>
+        </tbody>
       </table>
       <p>劇場ならこの高さを標準的に確保できる。<strong>落語はある程度高さがないと客席から見えにくい。</strong></p>
     </div>
@@ -246,20 +705,29 @@
   <section class="card">
     <h2>上演中の客席・演目の印象</h2>
     <div class="card-body">
-      <h3>林家 卯三郎あたりから</h3>
+      <h3>林家 卯三郎（14:30頃〜、開演から約30分）あたりから</h3>
       <ul>
-        <li>客席でもぞもぞする人が目立つ（固い椅子・長時間着席？）</li>
-        <li>ネタが入ってこない状況に</li>
+        <li>開演14:00から約30分が経過した頃、3番目の演目「蛇含草」に入ると、客席でもぞもぞする人が目立ち始めた</li>
+        <li>固い椅子も要因だが、より効いていたのは<strong>席が近すぎて姿勢を変えられない</strong>こと。多少固くても姿勢を変えられれば耐えやすかったはず</li>
+        <li>この視聴環境の悪さが、後半（特に大トリ）の盛り上がり不足にもつながっていると思われる</li>
       </ul>
       <h3>盛り上がり（所感）</h3>
-      <table>
-        <tr><th>順</th><th>演者</th><th>印象</th></tr>
-        <tr><td>1</td><td>桂 笑金</td><td><strong>1部で最も盛り上がり</strong></td></tr>
-        <tr><td>2</td><td>笑福亭 飛梅</td><td><strong>1部で最も盛り上がり</strong></td></tr>
-        <tr><td>3</td><td>林家 卯三郎</td><td>もぞもぞが目立ち始める</td></tr>
-        <tr><td>4</td><td>揚野 バンリ</td><td>2部・ベテランのネタで回復</td></tr>
-        <tr><td>5</td><td>月亭 文都</td><td>2部・ベテランのネタで回復</td></tr>
+      <table class="row-cards-table">
+        <thead><tr><th>演者</th><th>時間</th><th>印象</th></tr></thead>
+        <tbody>
+        <tr><td>桂 笑金</td><td>14:00〜</td><td><strong>1部で最も盛り上がり</strong></td></tr>
+        <tr><td>笑福亭 飛梅</td><td>14:15頃〜</td><td><strong>1部で最も盛り上がり</strong></td></tr>
+        <tr><td>林家 卯三郎</td><td>14:30頃〜</td><td>もぞもぞが目立ち始める</td></tr>
+        <tr><td>揚野 バンリ</td><td>休憩後</td><td>曲芸で子供客に好評。落語続きのブレイク</td></tr>
+        <tr><td>月亭 文都</td><td>—</td><td>長めの古典落語。客席疲れ気味で盛り上がりやや不足（視聴環境の影響も大）</td></tr>
+        </tbody>
       </table>
+      <h3>2部の所感</h3>
+      <ul>
+        <li><strong>揚野 バンリ「お笑い曲芸」</strong> … 落語ではなく曲芸のため、子供客に特によく受けていた。1部で落語が3本続いたあとの<strong>ブレイク</strong>として、会場の雰囲気を和ませる役割になっていた。</li>
+        <li><strong>月亭 文都「七度狐」</strong> … ベテランによる長めの古典落語。言い回しがやや分かりにくく、客席もお疲れのように見えた。盛り上がりには<strong>少し欠けていた</strong>印象。席の近さで姿勢を変えにくい視聴環境も、大トリの盛り上がり不足に影響したと思われる。</li>
+      </ul>
+      <p class="summary"><strong>総括：</strong>最も盛り上がったのは1部の桂 笑金・笑福亭 飛梅の2組。2部は曲芸で一度場が和らいだが、トリの古典落語では客席の集中力が戻りきらなかった。相続落語への示唆は<strong>企画・運営の示唆</strong>タブを参照。</p>
     </div>
   </section>
 
@@ -275,12 +743,130 @@
   </section>
 </div>
 
-<!-- ===== なぜ確認するか ===== -->
-<div id="page-why" class="page" role="tabpanel">
+<!-- ===== 企画・運営の示唆 ===== -->
+<div id="page-insights" class="page" role="tabpanel">
   <section class="card">
-    <h2>チェック項目と視察所感の対応</h2>
-    <div class="hint">視察レポートのどの所感が、チェックリストの根拠になっているか。リンクをクリックするとチェックリストの該当行へ移動します。</div>
-    <table>
+    <h2>このタブについて</h2>
+    <div class="card-body">
+      <p class="lead">本視察は、相続落語の<strong>企画・運営の示唆</strong>を得るために行いました。<strong>視察レポート</strong>が「何を見たか（観察記録）」であるのに対し、本タブは「だから相続落語で何をすべきか（解釈・方針）」と、それをチェックリスト項目に落とした対応表をまとめたものです。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2つの会場の違い</h2>
+    <div class="card-body">
+      <table class="compare-table">
+        <thead><tr><th></th><th>アルスくらしき寄席（視察済）</th><th>相続落語（予定）</th></tr></thead>
+        <tbody>
+        <tr><td>会場</td><td>倉敷市芸文館 アイシアター</td><td>桐ヶ谷斎場</td></tr>
+        <tr><td>形式</td><td>劇場</td><td>斎場（2部屋連結）</td></tr>
+        <tr><td>席数</td><td>176席</td><td>160席</td></tr>
+        <tr><td>構成</td><td>見て楽しむ寄席</td><td>落語→専門家トーク→個別相談</td></tr>
+        <tr><td>ステージ</td><td>床50cm＋高座30cm＋座布団5cm ≒ 85cm</td><td>要確認・持込の可能性</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>創作落語であること（古典寄席との違い）</h2>
+    <div class="card-body">
+      <ul>
+        <li>相続落語は現代の相続問題を取り上げるため、<strong>創作落語色を強く出せる</strong></li>
+        <li>古典より取っ付きやすくなるはずなので、「言い回しが分かりにくい」「大トリで盛り上がりに欠ける」といった課題は、<strong>内容面では自然と解決されやすい</strong></li>
+        <li>席の快適性も、事前に斎場へ確認すれば何らかの対策は打てる</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>席の快適性で本当に効いていた点</h2>
+    <div class="card-body">
+      <ul>
+        <li>多少座席が固くても、姿勢を変えられればまだ耐えられた</li>
+        <li>問題だったのは<strong>席が近すぎて姿勢を変えられない</strong>こと。肘が当たるほどの密着が、長時間の視聴環境を悪化させていた</li>
+        <li>大トリのもりあがりに欠けたのも、この視聴環境によるところが大きい</li>
+        <li>会場ごとに椅子の種類・並べ方が違うが、<strong>席間隔を広げられるか・どのような座席か</strong>は案外大事な確認項目</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>演目後の集客導線 <span class="title-badge">最重要</span><span class="title-note">（視察寄席には無い）</span></h2>
+    <div class="card-body">
+      <div class="highlight highlight-primary">
+        <p>弊社主催イベントは、単なるエンターテインメントで終わらない構成になる。</p>
+        <ol>
+          <li>落語（創作）</li>
+          <li><strong>2部の専門家トークショー</strong></li>
+          <li>その後<strong>相続個別相談へ案内</strong></li>
+        </ol>
+        <p style="margin:.75rem 0 0">視察した寄席は「見て楽しむ」だけでこの導線はない。<strong>演目後の集客へどうつなげるか</strong>が最も重要。落語で関心を喚起し、トークショーで具体化し、個別相談へ自然に誘導する流れの設計が成否を分ける。</p>
+        <p class="note note-warn"><strong>2部のトークショー</strong>は、スライド等を用いた説明形式になる可能性が高い。スクリーン・プロジェクター・接続方法・2部屋からの視認性を現地で確認する必要がある。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>会場設備まわり（斎場で確認すべきこと）</h2>
+    <div class="card-body">
+      <h3>ステージ演出</h3>
+      <ul>
+        <li>劇場では床面50cm＋高座30cm＋座布団5cmで、約85cmの高さが確保されている</li>
+        <li>桐ヶ谷斎場は<strong>劇場ではない</strong>ため、同等のステージ演出は<strong>少し限定的</strong>になる可能性がある</li>
+        <li>高座・座布団・マイク・めくり・屏風など、<strong>何を持ち込み・何を会場側で用意できるか</strong>を事前確認する必要がある</li>
+      </ul>
+      <h3>2部屋連結</h3>
+      <ul>
+        <li>客席160席を2部屋にまたぐ配置になる</li>
+        <li>演者の見え方・音の届き方が部屋ごとに異なる可能性</li>
+        <li>後方・端の席からの視界、マイク・音響のカバー範囲</li>
+        <li>休憩・導線・トイレ案内など、2部屋構成ならではの運営</li>
+      </ul>
+      <h3>演出面</h3>
+      <ul>
+        <li>暗転・出囃子・生演奏など、斎場の設備・ルールでどこまで可能か</li>
+        <li>劇場にない分、BGM・照明・幕・パーティション等は<strong>持ち込み・工夫</strong>で補う想定</li>
+      </ul>
+      <h3>2部トークショー・投影（視察寄席には無い）</h3>
+      <ul>
+        <li>2部は<strong>専門家によるトークショー</strong>で、<strong>スライド投影</strong>を使う可能性が高い</li>
+        <li>スクリーン・プロジェクター・大型モニターの有無、サイズ、設置位置</li>
+        <li>2部屋連結時、<strong>両方の客席からスライドが見えるか</strong></li>
+        <li>HDMI等の接続端子、ノートPC接続、ページ送りの方法</li>
+        <li>落語（高座）からトーク（机＋スクリーン）への<strong>ステージ切替</strong>が可能か</li>
+      </ul>
+      <h3>楽屋・袖（今回の視察では未確認）</h3>
+      <ul>
+        <li>第41回は客席からの観察が中心で、<strong>楽屋・控室・ステージ袖は見ていない</strong></li>
+        <li>劇場には専用楽屋があるが、斎場では<strong>隣室・廊下待機</strong>になる可能性がある</li>
+        <li>落語の演者に加え、<strong>専門家（トークショー）</strong>の待機・登壇導線も必要</li>
+        <li>音響・照明の操作位置、演者の出入り口、呼び出し方法は現地で必ず確認する</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>楽屋・袖・演者待機（桐ヶ谷で追加確認）</h2>
+    <div class="card-body">
+      <div class="highlight">
+        <p>客席から見える部分（ステージや照明など）だけを確認しても、当日の運営がスムーズに回るかまでは判断できません。<strong>演者や専門家が楽屋・袖・控室で待機し、問題なく出入りできるか</strong>も、開演前のリハーサルや当日の進行を組み立てるうえで、あらかじめ確認しておく必要があります。</p>
+      </div>
+      <ul>
+        <li><strong>楽屋・控室</strong> … あるか。なければどの部屋を待機場所にするか</li>
+        <li><strong>ステージ袖・出入り口</strong> … パーティションの裏から出られるか。2部屋連結時の動線</li>
+        <li><strong>待機セット</strong> … 机・椅子・名前札・進行表控え・飲み物</li>
+        <li><strong>呼び出し</strong> … ベル・インカム・スタッフ連絡など、演目切替の方法</li>
+        <li><strong>専門家パート</strong> … 落語演者とは別待機か。登壇・退場の導線</li>
+      </ul>
+      <p class="note">詳細は<strong>チェックリスト</strong>の「会場に確認すること」「楽屋・袖・演者待機」を参照。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>チェック項目との対応（なぜ確認するか）</h2>
+    <div class="hint">示唆・視察所感をテーマ別に分類。リンクをクリックするとチェックリストの該当行へ移動します。</div>
+    <table class="why-table">
       <thead><tr><th>チェック項目</th><th>視察で分かったこと（なぜ聞くか）</th><th></th></tr></thead>
       <tbody id="whyTableBody"></tbody>
     </table>
@@ -300,21 +886,31 @@
           <textarea id="globalMemo" rows="2" placeholder="会場の印象、要確認事項、次のアクション"></textarea>
         </div>
       </div>
-      <div class="progress-bar"><span id="progressFill" style="width:0%"></span></div>
-      <p id="progressText" style="font-size:.85rem;color:var(--muted);margin:.35rem 0 0"></p>
     </div>
   </section>
 
-  <div class="toolbar">
-    <button type="button" class="primary" id="btnExport">JSONエクスポート</button>
-    <button type="button" id="btnImport">JSONインポート</button>
-    <input type="file" id="fileImport" accept=".json" hidden>
-    <button type="button" id="btnPrint">印刷</button>
-    <button type="button" id="btnClear">リセット</button>
-    <span class="save-status" id="saveStatus">自動保存：準備完了</span>
+  <div class="checklist-sticky">
+    <div class="progress-bar"><span id="progressFill" style="width:0%"></span></div>
+    <p id="progressText"></p>
+    <div class="toolbar">
+      <button type="button" class="primary" id="btnExport">保存・共有</button>
+      <button type="button" id="btnImport">インポート</button>
+      <input type="file" id="fileImport" accept=".json" hidden>
+      <button type="button" id="btnPrint">チェックリストを印刷</button>
+      <button type="button" id="btnClear">リセット</button>
+      <span class="save-status" id="saveStatus">自動保存：準備完了</span>
+    </div>
+  </div>
+
+  <div class="filter-bar" role="group" aria-label="表示フィルター">
+    <span class="filter-label">表示：</span>
+    <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+    <button type="button" class="filter-btn" data-filter="must">下見必須のみ</button>
+    <span class="filter-count" id="filterCount"></span>
   </div>
 
   <div class="legend">
+    <span><span class="must-badge" style="margin-left:0">下見必須</span> タップで切替</span>
     <span><strong>必要（持込）</strong></span>
     <span><strong>現地調達</strong></span>
     <span><strong>会場提供</strong></span>
@@ -333,31 +929,85 @@
 <script>
 const STORAGE_KEY = 'souzoku-rakugo-kiriyaga-checklist-v2';
 
+const WHY_CATEGORIES = [
+  { id: 'stage', label: 'ステージ・見え方', note: '客席から演者が見えるか' },
+  { id: 'sound', label: '音響・演出', note: '聞こえるか・雰囲気を作れるか' },
+  { id: 'seat', label: '客席の快適性', note: '長時間、姿勢を変えられるか' },
+  { id: 'venue', label: '2部屋・会場レイアウト', note: '斎場特有の制約' },
+  { id: 'backstage', label: '楽屋・袖・演者待機', note: '今回の視察では未確認' },
+  { id: 'ops', label: '運営・受付', note: '当日の運営が回るか' },
+  { id: 'lead', label: '集客導線（最重要）', note: '演目後の相談へつなげるか' },
+  { id: 'talk', label: '2部トークショー・投影', note: 'スライド上映が可能か' },
+];
+
 const WHY_MAP = [
-  { id: 'v1', item: 'ステージ・床の高さ', reason: '劇場では床50cm＋高座30cm＋座布団5cm＝約85cm。落語は高さがないと見えにくい。斎場でどう確保するか。' },
-  { id: 'p1', item: '高座', reason: '上記85cmのうち30cmを高座が担う。劇場は標準装備、斎場は持込の可能性。' },
-  { id: 'p2', item: '演者用座布団', reason: '厚め5cmが演出の一部。演者の座り位置・見え方に影響。' },
-  { id: 'v2', item: 'マイク・音響', reason: '176席劇場でもマイク必須。桐ヶ谷は2部屋連結160席で届き方がより重要。' },
-  { id: 'p7', item: 'マイク（持込）', reason: '会場音響が不十分な場合の保険。' },
-  { id: 'v3', item: '照明・暗転', reason: '演目開始時に暗転＋出囃子で特別感。1部は生演奏も。' },
-  { id: 'p9', item: 'BGM再生機器', reason: '開場から和風BGMが流れていた。雰囲気づくりに有効。' },
-  { id: 'v5', item: '2部屋連結レイアウト', reason: '相続落語は2部屋160席。視界・音響・導線が部屋で変わる恐れ。' },
-  { id: 'v4', item: '椅子・テーブル', reason: '176席＋受付。指定席札・案内係の要否もここから判断。' },
-  { id: 'p13', item: '指定席札', reason: '背もたれに「●列●番」。席数多く案内係が手を貸す場面あり（高齢者）。' },
-  { id: 'l1', item: '客席用座布団', reason: '椅子が固く1部3番目（卯三郎）あたりからもぞもぞ。集中力低下の緩和。' },
-  { id: 'l3', item: 'クッション', reason: '同上。肘が当たるほど狭い席間隔も快適性に影響。' },
-  { id: 'p18', item: 'スタッフはっぴ', reason: '和柄はっぴでスタッフが一目で分かった（4役割）。' },
-  { id: 'p21', item: 'アナウンス原稿', reason: '15分前・3分前の2回。時間・禁止事項・次回告知。' },
-  { id: 'p15', item: 'アンケート用紙', reason: '座布団上に配布。回収コーナーにバスケット＋鉛筆。' },
-  { id: 'l4', item: '鉛筆', reason: 'アンケート用。1000本入り等を現地調達可。' },
-  { id: 'p17', item: '禁止事項案内', reason: '入口に掲示。スマホ撮影禁止・電源オフ。' },
-  { id: 'p4', item: 'めくり', reason: '演者名表示。演目開始の儀式感。' },
-  { id: 'p5', item: '屏風・パーティション', reason: '無地屏風＋左右パーティションで演者を隠す。' },
-  { id: 'p8', item: 'マイク置き台', reason: '拍子木を当てて音を鳴らす演出。' },
-  { id: 'f1', item: '椅子（会場提供？）', reason: '視察会場は椅子176脚を並べただけ。斎場の有無を確認。' },
-  { id: 'f3', item: '音響（会場提供？）', reason: '2部屋までカバーできるかが分岐点。' },
-  { id: 'v7', item: '持込・養生ルール', reason: '席札・案内板のテープ固定等。設営の前提。' },
-  { id: 'v8', item: 'トイレ・導線', reason: '2部屋構成ならでは。休憩・案内の要否。' },
+  // ステージ・見え方
+  { cat: 'stage', id: 'v1', item: 'ステージ・床の高さ', reason: '劇場では床50cm＋高座30cm＋座布団5cm＝約85cm。落語は高さがないと見えにくい。斎場でどう確保するか。' },
+  { cat: 'stage', id: 'p1', item: '高座', reason: '上記85cmのうち30cmを高座が担う。劇場は標準装備、斎場は持込の可能性。' },
+  { cat: 'stage', id: 'p2', item: '演者用座布団', reason: '厚め5cmが演出の一部。演者の座り位置・見え方に影響。' },
+  { cat: 'stage', id: 'p4', item: 'めくり', reason: '演者名表示。演目開始の儀式感。' },
+  { cat: 'stage', id: 'p5', item: '屏風・パーティション', reason: '無地屏風＋左右パーティションで演者を隠す。' },
+  { cat: 'stage', id: 'p8', item: 'マイク置き台', reason: '拍子木を当てて音を鳴らす演出。' },
+  // 音響・演出
+  { cat: 'sound', id: 'v2', item: 'マイク・音響', reason: '176席劇場でもマイク必須。桐ヶ谷は2部屋連結160席で届き方がより重要。' },
+  { cat: 'sound', id: 'p7', item: 'マイク（持込）', reason: '会場音響が不十分な場合の保険。' },
+  { cat: 'sound', id: 'f3', item: '音響（会場提供？）', reason: '2部屋までカバーできるかが分岐点。' },
+  { cat: 'sound', id: 'v3', item: '照明・暗転', reason: '演目開始時に暗転＋出囃子で特別感。1部は生演奏も。' },
+  { cat: 'sound', id: 'p9', item: 'BGM再生機器', reason: '開場から和風BGMが流れていた。雰囲気づくりに有効。' },
+  // 客席の快適性
+  { cat: 'seat', id: 'v4', item: '椅子・テーブル', reason: '176席＋受付。椅子の種類・固さに加え、並べ方の自由度も確認。' },
+  { cat: 'seat', id: 'f1', item: '椅子（会場提供？）', reason: '視察会場は椅子176脚を並べただけ。斎場の有無・種類・並べ替え可否を確認。' },
+  { cat: 'seat', id: 'v11', item: '席間隔・姿勢変更の余裕', reason: '固さより「姿勢を変えられるか」が効いた。席が近すぎると大トリの集中力にも影響。間隔を広げられるか要確認。' },
+  { cat: 'seat', id: 'l1', item: '客席用座布団', reason: '椅子が固く、林家 卯三郎（14:30頃〜・開演から約30分）あたりからもぞもぞ。間隔対策と併用。' },
+  { cat: 'seat', id: 'l3', item: 'クッション', reason: '肘が当たるほど狭い席間隔。姿勢変更の余裕がないと長時間の視聴環境が悪化。' },
+  // 2部屋・会場レイアウト
+  { cat: 'venue', id: 'v5', item: '2部屋連結レイアウト', reason: '相続落語は2部屋160席。視界・音響・導線が部屋で変わる恐れ。' },
+  { cat: 'venue', id: 'v8', item: 'トイレ・導線', reason: '2部屋構成ならでは。休憩・案内の要否。' },
+  { cat: 'venue', id: 'v7', item: '持込・養生ルール', reason: '席札・案内板のテープ固定等。設営の前提。' },
+  // 楽屋・袖・演者待機
+  { cat: 'backstage', id: 'v14', item: '楽屋・控室の有無', reason: '第41回は客席視察のみで未確認。斎場は専用楽屋がない可能性。待機場所を現地で決める。' },
+  { cat: 'backstage', id: 'v15', item: 'ステージ袖・演者出入り口', reason: 'パーティション裏からの出入り。演者が客席を横切らない導線か。' },
+  { cat: 'backstage', id: 'v16', item: '楽屋→ステージの動線', reason: '待機場所から高座までの距離・段差・搬入経路。' },
+  { cat: 'backstage', id: 'v17', item: '音響・照明の操作位置', reason: '客席からは見えない。暗転・出囃子・BGMを誰がどこで操作するか。' },
+  { cat: 'backstage', id: 'v18', item: '演者・専門家の待機スペース', reason: '落語演者とトークショー登壇者。人数分の待機・打合せができるか。' },
+  { cat: 'backstage', id: 'v19', item: '着替え・鏡・荷物置き場', reason: 'はっぴ着替え・身だしなみ。荷物・備品の一時置き場。' },
+  { cat: 'backstage', id: 'v20', item: '楽屋側のトイレ・電源', reason: '待機中のトイレ動線。スマホ充電・BGM機器等の電源。' },
+  { cat: 'backstage', id: 'p34', item: '待機用机・椅子', reason: '控室が簡素でも、演者・専門家が座って待てる最低限のセット。' },
+  { cat: 'backstage', id: 'p35', item: '演者・専門家用名前札', reason: '待機中の識別。スタッフとの連絡を円滑に。' },
+  { cat: 'backstage', id: 'p36', item: '進行表・台本控え（楽屋用）', reason: '客席に出る前に時間・順番・注意事項を確認できるように。' },
+  { cat: 'backstage', id: 'p37', item: '呼び出し方法', reason: '演目切替・暗転前の合図。ベル・インカム・スタッフ入室等。' },
+  { cat: 'backstage', id: 'p38', item: '楽屋用飲み物・軽食', reason: '長時間待機の演者・専門家・スタッフ用。' },
+  { cat: 'backstage', id: 'p39', item: '袖・楽屋への誘導サイン', reason: '初来場の演者・専門家が迷わない案内。' },
+  { cat: 'backstage', id: 'p40', item: '荷物置き・ワゴン', reason: '高座・めくり・衣類等の backstage 搬送。' },
+  { cat: 'backstage', id: 'p41', item: '着替え用品', reason: '必要な場合の予備。会場に鏡がない場合の対策も。' },
+  { cat: 'backstage', id: 'f6', item: '楽屋・控室（会場提供？）', reason: '会場側で控室を用意できるか。なければ隣室借用の可否。' },
+  // 運営・受付
+  { cat: 'ops', id: 'p13', item: '指定席札', reason: '背もたれに「●列●番」。席数多く案内係が手を貸す場面あり（高齢者）。' },
+  { cat: 'ops', id: 'p18', item: 'スタッフはっぴ', reason: '和柄はっぴでスタッフが一目で分かった（4役割）。' },
+  { cat: 'ops', id: 'p21', item: 'アナウンス原稿', reason: '15分前・3分前の2回。時間・禁止事項・次回告知。' },
+  { cat: 'ops', id: 'p15', item: 'アンケート用紙', reason: '座布団上に配布。回収コーナーにバスケット＋鉛筆。' },
+  { cat: 'ops', id: 'l4', item: '鉛筆', reason: 'アンケート用。1000本入り等を現地調達可。' },
+  { cat: 'ops', id: 'p17', item: '禁止事項案内', reason: '入口に掲示。スマホ撮影禁止・電源オフ。' },
+  // 集客導線（最重要）
+  { cat: 'lead', id: 'v12', item: 'トークショー用マイク・配置', reason: '弊社は落語後に専門家トーク。2部屋で登壇者と客席の見え方・音を確認。' },
+  { cat: 'lead', id: 'v13', item: '個別相談スペース・導線', reason: '最大の難点。演目・トーク後に相続個別相談へ案内する導線（視察寄席には無い）。場所・人数・動線を設計。' },
+  { cat: 'lead', id: 'p31', item: '相談申込・誘導ツール', reason: 'アンケート・申込書・案内スタッフ等。エンタメで終わらせず集客につなげる。' },
+  { cat: 'lead', id: 'p32', item: 'トークショー進行原稿', reason: '2部専門家トーク。落語で喚起した関心を具体化し、相談へつなぐ。' },
+  { cat: 'lead', id: 'p33', item: '個別相談案内スタッフ', reason: '終演後の誘導。視察寄席には無い役割。' },
+  // 2部トークショー・投影
+  { cat: 'talk', id: 'v21', item: 'スクリーン・投影設備の有無', reason: '2部トークショーでスライド使用の可能性が高い。プロジェクター・スクリーン・大型モニターの有無。' },
+  { cat: 'talk', id: 'v22', item: '投影サイズ・2部屋からの視認性', reason: '160席・2部屋連結。端・後方席から文字が読めるか。' },
+  { cat: 'talk', id: 'v23', item: '接続端子・ノートPC接続', reason: 'HDMI/VGA等。持込PCから接続できるか、ケーブル長。' },
+  { cat: 'talk', id: 'v24', item: 'スライド操作・ページ送り', reason: '登壇者が操作できるか。リモコン・スタッフ代行・操作卓の位置。' },
+  { cat: 'talk', id: 'v25', item: '落語→トークのステージ切替', reason: '高座・屏風から机＋スクリーン構成へ切り替えられるか。休憩時間の余裕。' },
+  { cat: 'talk', id: 'p42', item: 'トークショー用スライド', reason: '2部の専門家説明用。相続テーマの図解・事例。' },
+  { cat: 'talk', id: 'p43', item: '投影用ノートPC', reason: 'スライド再生・接続テスト用。予備PCも検討。' },
+  { cat: 'talk', id: 'p44', item: 'HDMIケーブル・変換アダプタ', reason: '会場端子に合わせた接続。Mac/Windows両対応。' },
+  { cat: 'talk', id: 'p45', item: 'スクリーン（持込）', reason: '会場に投影設備がない場合。' },
+  { cat: 'talk', id: 'p46', item: 'プロジェクター（持込・レンタル）', reason: '会場にない場合の代替。明るさ・距離要確認。' },
+  { cat: 'talk', id: 'p47', item: 'ページ送りリモコン', reason: '登壇者がスライドを操作。レーザーポインター兼用可。' },
+  { cat: 'talk', id: 'p48', item: '登壇用机・椅子（トーク）', reason: '専門家2名想定。マイク・資料置き。' },
+  { cat: 'talk', id: 'f7', item: 'スクリーン・プロジェクター（会場提供？）', reason: '会場常設の投影設備。サイズ・解像度・設置位置。' },
 ];
 
 const DATA = {
@@ -365,64 +1015,127 @@ const DATA = {
     title: '会場に確認すること',
     hint: '視察で必ず聞く・見る項目。結果欄に数値・可否を記入。',
     items: [
-      { id: 'v1', name: 'ステージ・床の高さ', note: '高座30cm含め約85cmをどう確保するか' },
-      { id: 'v2', name: 'マイク・音響', note: '2部屋まで届くか' },
-      { id: 'v3', name: '照明・暗転', note: '演目開始の暗転が可能か' },
-      { id: 'v4', name: '椅子・テーブル', note: '160席＋受付' },
-      { id: 'v5', name: '2部屋連結レイアウト', note: 'ステージ・視界・音響' },
-      { id: 'v6', name: '電源・延長コード', note: 'BGM・照明' },
-      { id: 'v7', name: '持込禁止・養生ルール', note: 'テープ・設営' },
-      { id: 'v8', name: 'トイレ・休憩・導線', note: '2部屋構成' },
-      { id: 'v9', name: '空調・換気', note: '長時間着席' },
-      { id: 'v10', name: '搬入経路・駐車', note: '高座・備品' },
+      { id: 'v1', name: 'ステージ・床の高さ', note: '高座30cm含め約85cmをどう確保するか', ph: '例: 床45cm、高座は持込可', must: true },
+      { id: 'v2', name: 'マイク・音響', note: '2部屋まで届くか', ph: '例: 会場マイクあり、2部屋は届かない', must: true },
+      { id: 'v3', name: '照明・暗転', note: '演目開始の暗転が可能か', ph: '例: 暗転可／調光のみ／不可', must: true },
+      { id: 'v4', name: '椅子・テーブル', note: '160席＋受付。椅子の種類', ph: '例: 椅子160脚あり、受付用テーブル2台', must: true },
+      { id: 'v11', name: '席間隔・姿勢変更の余裕', note: '広げられるか。固さより重要', ph: '例: 列間隔80cm、広げられる', must: true },
+      { id: 'v5', name: '2部屋連結レイアウト', note: 'ステージ・視界・音響', ph: '例: 仕切り全開、後方席は見えにくい', must: true },
+      { id: 'v6', name: '電源・延長コード', note: 'BGM・照明', ph: '例: 壁コンセント2口、延長は持込', must: true },
+      { id: 'v7', name: '持込禁止・養生ルール', note: 'テープ・設営', ph: '例: 床養生必須、壁へのテープ禁止', must: true },
+      { id: 'v8', name: 'トイレ・休憩・導線', note: '2部屋構成', ph: '例: トイレは1階、休憩は廊下' },
+      { id: 'v9', name: '空調・換気', note: '長時間着席', ph: '例: 個別空調、音が気になる' },
+      { id: 'v10', name: '搬入経路・駐車', note: '高座・備品', ph: '例: 搬入口は裏口、車2台可', must: true },
+      { id: 'v12', name: 'トークショー用マイク・配置', note: '専門家登壇・2部屋', ph: '例: ワイヤレス1本、ステージ横に机', must: true },
+      { id: 'v13', name: '個別相談スペース・導線', note: '演目後の集客。最重要', ph: '例: 隣室を相談室に使える、定員4組', must: true },
+      { id: 'v14', name: '楽屋・控室の有無', note: 'なければ待機場所を決める', ph: '例: 専用なし、隣室2を控室に', must: true },
+      { id: 'v15', name: 'ステージ袖・演者出入り口', note: 'パーティション裏から出られるか', ph: '例: 左右袖あり、客席横断なし', must: true },
+      { id: 'v16', name: '楽屋→ステージの動線', note: '距離・段差・搬入', ph: '例: 控室から袖まで20m、段差1段', must: true },
+      { id: 'v17', name: '音響・照明の操作位置', note: '客席から見えない', ph: '例: 客席後方の操作卓、スタッフ1名', must: true },
+      { id: 'v18', name: '演者・専門家の待機スペース', note: '人数・打合せ', ph: '例: 演者2＋専門家2、同室可', must: true },
+      { id: 'v19', name: '着替え・鏡・荷物置き場', note: '身だしなみ・備品置き', ph: '例: 鏡なし、持込／机下に荷物' },
+      { id: 'v20', name: '楽屋側のトイレ・電源', note: '待機中の動線', ph: '例: トイレは1階、コンセント2口' },
+      { id: 'v21', name: 'スクリーン・投影設備の有無', note: '2部トーク用', ph: '例: プロジェクター＋スクリーンあり', must: true },
+      { id: 'v22', name: '投影サイズ・2部屋からの視認性', note: '文字が読めるか', ph: '例: 100インチ、2部屋目はやや小さい', must: true },
+      { id: 'v23', name: '接続端子・ノートPC接続', note: 'HDMI等', ph: '例: HDMI1口、ケーブル5m必要', must: true },
+      { id: 'v24', name: 'スライド操作・ページ送り', note: '登壇者が操作できるか', ph: '例: リモコン可、操作はスタッフ代行' },
+      { id: 'v25', name: '落語→トークのステージ切替', note: '高座から机＋投影へ', ph: '例: 休憩15分で切替可', must: true },
     ]
   },
   sections: [
     { title: '事前に準備するもの', groups: [
       { name: 'ステージ・演出', items: [
-        { id: 'p1', name: '高座', note: '約30cm' }, { id: 'p2', name: '演者用座布団（厚め）', note: '約5cm' },
-        { id: 'p3', name: '朱色布', note: '' }, { id: 'p4', name: 'めくり', note: '' },
-        { id: 'p5', name: '屏風', note: '' }, { id: 'p6', name: 'パーティション', note: '' },
-        { id: 'p7', name: 'マイク（スタンド付）', note: '' }, { id: 'p8', name: 'マイク置き台', note: '' },
-        { id: 'p9', name: 'BGM再生機器', note: '' }, { id: 'p10', name: '和風BGM音源', note: '' },
-        { id: 'p11', name: '演目表', note: '' }, { id: 'p12', name: '拍子木', note: '' },
+        { id: 'p1', name: '高座', note: '約30cm', ph: '例: 30cm・持込／会場に台あり', must: true },
+        { id: 'p2', name: '演者用座布団（厚め）', note: '約5cm', ph: '例: 厚5cm・2枚持込' },
+        { id: 'p3', name: '朱色布', note: '', ph: '例: 高座用・幅要確認' },
+        { id: 'p4', name: 'めくり', note: '', ph: '例: 演者名を手書き／印刷' },
+        { id: 'p5', name: '屏風', note: '', ph: '例: 無地・会場にあり' },
+        { id: 'p6', name: 'パーティション', note: '', ph: '例: 左右各1・持込', must: true },
+        { id: 'p7', name: 'マイク（スタンド付）', note: '', ph: '例: スタンド付1本持込' },
+        { id: 'p8', name: 'マイク置き台', note: '', ph: '例: 拍子木用・木製' },
+        { id: 'p9', name: 'BGM再生機器', note: '', ph: '例: Bluetoothスピーカー持込' },
+        { id: 'p10', name: '和風BGM音源', note: '', ph: '例: USB／スマホ再生' },
+        { id: 'p11', name: '演目表', note: '', ph: '例: A3印刷・当日手書き欄' },
+        { id: 'p12', name: '拍子木', note: '', ph: '例: 1組持込' },
       ]},
       { name: '客席・配布物', items: [
-        { id: 'p13', name: '指定席札', note: '160席' }, { id: 'p14', name: '座席配置図', note: '' },
-        { id: 'p15', name: 'アンケート用紙', note: '' }, { id: 'p16', name: 'チラシ', note: '' },
-        { id: 'p17', name: '禁止事項案内', note: '' },
+        { id: 'p13', name: '指定席札', note: '160席', ph: '例: 160席分・列番シール' },
+        { id: 'p14', name: '座席配置図', note: '', ph: '例: 入口掲示用・A3' },
+        { id: 'p15', name: 'アンケート用紙', note: '', ph: '例: 160枚＋予備、鉛筆同梱' },
+        { id: 'p16', name: 'チラシ', note: '', ph: '例: 次回告知／会社案内' },
+        { id: 'p17', name: '禁止事項案内', note: '', ph: '例: 撮影禁止・電源オフ' },
       ]},
       { name: '運営・スタッフ', items: [
-        { id: 'p18', name: 'スタッフ用はっぴ', note: '' }, { id: 'p19', name: 'チケット', note: '' },
-        { id: 'p20', name: 'もぎり用道具', note: '' }, { id: 'p21', name: 'アナウンス原稿', note: '' },
-        { id: 'p22', name: '役割表・進行表', note: '' }, { id: 'p23', name: 'カメラ', note: '' },
-        { id: 'p24', name: '名札・腕章', note: '' },
+        { id: 'p18', name: 'スタッフ用はっぴ', note: '', ph: '例: 4着、サイズ確認' },
+        { id: 'p19', name: 'チケット', note: '', ph: '例: 当日券／もぎり済み' },
+        { id: 'p20', name: 'もぎり用道具', note: '', ph: '例: ハサミ・箱' },
+        { id: 'p21', name: 'アナウンス原稿', note: '', ph: '例: 15分前・3分前の2回' },
+        { id: 'p22', name: '役割表・進行表', note: '', ph: '例: 役割4名・タイムテーブル' },
+        { id: 'p23', name: 'カメラ', note: '', ph: '例: 会場許可済み／禁止' },
+        { id: 'p24', name: '名札・腕章', note: '', ph: '例: スタッフ識別用' },
+      ]},
+      { name: '集客導線（視察寄席には無い）', items: [
+        { id: 'p31', name: '相談申込・誘導ツール', note: 'アンケート・申込書等', ph: '例: 申込書＋QR、席上配布' },
+        { id: 'p32', name: 'トークショー進行原稿', note: '専門家パート', ph: '例: 10分、相談案内で締める' },
+        { id: 'p33', name: '個別相談案内スタッフ', note: '演目後の誘導', ph: '例: 2名・出口付近' },
+      ]},
+      { name: '2部トークショー・投影', items: [
+        { id: 'p42', name: 'トークショー用スライド', note: 'PowerPoint/PDF等', ph: '例: 相続の基礎・事例15枚' },
+        { id: 'p43', name: '投影用ノートPC', note: '接続テスト済み', ph: '例: Windows＋予備Mac' },
+        { id: 'p44', name: 'HDMIケーブル・変換アダプタ', note: '会場端子に合わせる', ph: '例: HDMI 5m、USB-C変換' },
+        { id: 'p45', name: 'スクリーン（持込）', note: '会場になければ', ph: '例: 100インチ相当・三脚式' },
+        { id: 'p46', name: 'プロジェクター（持込・レンタル）', note: '会場になければ', ph: '例: 3000lm以上、レンタル' },
+        { id: 'p47', name: 'ページ送りリモコン', note: '登壇者操作用', ph: '例: レーザーポインター付き' },
+        { id: 'p48', name: '登壇用机・椅子（トーク）', note: '専門家用', ph: '例: 机1・椅子2、マイク2', must: true },
+      ]},
+      { name: '楽屋・袖・演者待機', items: [
+        { id: 'p34', name: '待機用机・椅子', note: '演者・専門家', ph: '例: 机2・椅子4', must: true },
+        { id: 'p35', name: '演者・専門家用名前札', note: '待機中の識別', ph: '例: 卓上札または壁貼り' },
+        { id: 'p36', name: '進行表・台本控え（楽屋用）', note: '客席に出る前の確認', ph: '例: A4進行表・各演者の台本' },
+        { id: 'p37', name: '呼び出し方法', note: '演目切替の合図', ph: '例: ベル1回・スタッフ入室', must: true },
+        { id: 'p38', name: '楽屋用飲み物・軽食', note: '長時間待機用', ph: '例: ペットボトル・おにぎり' },
+        { id: 'p39', name: '袖・楽屋への誘導サイン', note: '初来場者向け', ph: '例: 「楽屋→」「ステージ袖」' },
+        { id: 'p40', name: '荷物置き・ワゴン', note: '備品搬送', ph: '例: 折りたたみワゴン1台' },
+        { id: 'p41', name: '着替え用品', note: '必要な場合', ph: '例: 鏡持込・ハンガー' },
       ]},
       { name: '設営・当日持参', items: [
-        { id: 'p25', name: '延長コード・タップ', note: '' }, { id: 'p26', name: 'ガムテープ', note: '' },
-        { id: 'p27', name: 'のり・両面テープ', note: '' }, { id: 'p28', name: 'ハサミ等', note: '' },
-        { id: 'p29', name: '段ボール', note: '' }, { id: 'p30', name: '懐中電灯', note: '' },
+        { id: 'p25', name: '延長コード・タップ', note: '', ph: '例: 10m×2、4口タップ' },
+        { id: 'p26', name: 'ガムテープ', note: '', ph: '例: 養生テープ可／ガムテープ禁止' },
+        { id: 'p27', name: 'のり・両面テープ', note: '', ph: '例: 席札固定用' },
+        { id: 'p28', name: 'ハサミ等', note: '', ph: '例: カッター含む' },
+        { id: 'p29', name: '段ボール', note: '', ph: '例: 搬入・回収用' },
+        { id: 'p30', name: '懐中電灯', note: '', ph: '例: 暗転時の足元用' },
       ]},
     ]},
     { title: '現地で調達できるもの', groups: [
       { name: '客席の快適性', items: [
-        { id: 'l1', name: '客席用座布団', note: '' }, { id: 'l2', name: 'ひざ掛け', note: '' },
-        { id: 'l3', name: 'クッション', note: '' },
+        { id: 'l1', name: '客席用座布団', note: '', ph: '例: 100均・160枚／不要' },
+        { id: 'l2', name: 'ひざ掛け', note: '', ph: '例: 冬場のみ、レンタル可' },
+        { id: 'l3', name: 'クッション', note: '', ph: '例: 肘当たり対策、少数' },
       ]},
       { name: '配布・回収', items: [
-        { id: 'l4', name: '鉛筆', note: '' }, { id: 'l5', name: '回収バスケット', note: '' },
-        { id: 'l6', name: '看板', note: '' }, { id: 'l7', name: 'コピー用紙', note: '' },
+        { id: 'l4', name: '鉛筆', note: '', ph: '例: 1000本入り、現地調達' },
+        { id: 'l5', name: '回収バスケット', note: '', ph: '例: 出口に1つ' },
+        { id: 'l6', name: '看板', note: '', ph: '例: 受付・禁止事項' },
+        { id: 'l7', name: 'コピー用紙', note: '', ph: '例: A4予備' },
       ]},
       { name: '消耗品', items: [
-        { id: 'l8', name: 'テーブルクロス', note: '' }, { id: 'l9', name: '付箋・ペン', note: '' },
-        { id: 'l10', name: 'ゴミ袋', note: '' }, { id: 'l11', name: '飲み物', note: '' },
-        { id: 'l12', name: 'ウェットティッシュ', note: '' }, { id: 'l13', name: '常備薬', note: '' },
+        { id: 'l8', name: 'テーブルクロス', note: '', ph: '例: 受付机用' },
+        { id: 'l9', name: '付箋・ペン', note: '', ph: '例: スタッフ連絡用' },
+        { id: 'l10', name: 'ゴミ袋', note: '', ph: '例: 45L×数枚' },
+        { id: 'l11', name: '飲み物', note: '', ph: '例: スタッフ用・会場ルール確認' },
+        { id: 'l12', name: 'ウェットティッシュ', note: '', ph: '例: 受付・机用' },
+        { id: 'l13', name: '常備薬', note: '', ph: '例: 頭痛薬等、スタッフ用' },
       ]},
     ]},
     { title: '会場提供の可能性', groups: [{ name: '会場設備', items: [
-      { id: 'f1', name: '椅子', note: '' }, { id: 'f2', name: 'テーブル', note: '' },
-      { id: 'f3', name: '音響・マイク', note: '' }, { id: 'f4', name: '照明', note: '' },
-      { id: 'f5', name: '電源', note: '' },
+      { id: 'f1', name: '椅子', note: '', ph: '例: 160脚あり／不足分持込', must: true },
+      { id: 'f2', name: 'テーブル', note: '', ph: '例: 受付用2台、相談用は別', must: true },
+      { id: 'f3', name: '音響・マイク', note: '', ph: '例: 有線のみ、ワイヤレス不可', must: true },
+      { id: 'f4', name: '照明', note: '', ph: '例: 調光可、暗転は要確認', must: true },
+      { id: 'f5', name: '電源', note: '', ph: '例: ステージ横にあり', must: true },
+      { id: 'f6', name: '楽屋・控室', note: '', ph: '例: 隣室1室を控室に提供可', must: true },
+      { id: 'f7', name: 'スクリーン・プロジェクター', note: '', ph: '例: 常設プロジェクター、スクリーン壁掛け', must: true },
     ]}]},
   ]
 };
@@ -431,6 +1144,8 @@ const STATUS_OPTIONS = [
   { value: '', label: '未確認' }, { value: 'need', label: '必要（持込）' },
   { value: 'local', label: '現地調達' }, { value: 'venue', label: '会場提供' }, { value: 'skip', label: '不要' },
 ];
+
+let checklistFilter = 'all'; // 'all' | 'must'
 
 let state = loadState();
 
@@ -444,6 +1159,37 @@ function loadState() {
 function getItem(id) {
   if (!state.items[id]) state.items[id] = { checked: false, status: '', memo: '' };
   return state.items[id];
+}
+
+function defaultMust(id) {
+  const item = findItemById(id);
+  return !!(item && item.must);
+}
+
+function isMust(id) {
+  const s = getItem(id);
+  if (typeof s.must === 'boolean') return s.must;
+  return defaultMust(id);
+}
+
+function toggleMust(id) {
+  getItem(id).must = !isMust(id);
+  saveState();
+  updateRowMustUI(id);
+  applyChecklistFilter();
+}
+
+function updateRowMustUI(id) {
+  const tr = document.querySelector('tr[data-id="' + id + '"]');
+  if (!tr) return;
+  const must = isMust(id);
+  tr.dataset.must = must ? 'true' : 'false';
+  const btn = tr.querySelector('.must-toggle');
+  if (btn) {
+    btn.classList.toggle('active', must);
+    btn.textContent = must ? '下見必須' : '必須にする';
+    btn.setAttribute('aria-pressed', must ? 'true' : 'false');
+  }
 }
 
 function saveState() {
@@ -461,33 +1207,77 @@ function saveState() {
 function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
+function updateChecklistStickyOffsets() {
+  const page = document.getElementById('page-checklist');
+  if (!page || !page.classList.contains('active')) return;
+  const sticky = page.querySelector('.checklist-sticky');
+  const h2 = page.querySelector('#sections section.card > h2');
+  const h3 = page.querySelector('#sections h3.group-title');
+  const root = document.documentElement;
+  root.style.setProperty('--cl-sticky-toolbar', sticky ? sticky.offsetHeight + 'px' : '0px');
+  root.style.setProperty('--cl-sticky-h2', h2 ? h2.offsetHeight + 'px' : '0px');
+  root.style.setProperty('--cl-sticky-h3', h3 ? h3.offsetHeight + 'px' : '0px');
+}
+
 function showPage(pageId) {
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.page === pageId));
-  if (pageId === 'page-checklist') updateProgress();
+  if (pageId === 'page-checklist') {
+    updateProgress();
+    requestAnimationFrame(updateChecklistStickyOffsets);
+  }
 }
 
 function goToCheckItem(id) {
   showPage('page-checklist');
+  const item = findItemById(id);
+  if (item && !isMust(id) && checklistFilter === 'must') setChecklistFilter('all');
   setTimeout(() => {
     const row = document.querySelector('tr[data-id="' + id + '"]');
     if (row) {
       row.scrollIntoView({ behavior: 'smooth', block: 'center' });
       row.classList.add('flash');
       setTimeout(() => row.classList.remove('flash'), 1500);
+      const cb = row.querySelector('input[type="checkbox"]');
+      if (cb) cb.focus({ preventScroll: true });
     }
   }, 100);
 }
 
+function findItemById(id) {
+  const v = DATA.venueChecks.items.find(i => i.id === id);
+  if (v) return v;
+  for (const s of DATA.sections) {
+    for (const g of s.groups) {
+      const found = g.items.find(i => i.id === id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 function renderWhyTable() {
   const tbody = document.getElementById('whyTableBody');
-  tbody.innerHTML = WHY_MAP.map(w => `
-    <tr>
-      <td><strong>${esc(w.item)}</strong></td>
-      <td>${esc(w.reason)}</td>
-      <td><span class="why-link" data-goto="${w.id}">チェックへ →</span></td>
-    </tr>
-  `).join('');
+  const rows = [];
+  WHY_CATEGORIES.forEach(cat => {
+    const items = WHY_MAP.filter(w => w.cat === cat.id);
+    if (!items.length) return;
+    rows.push(`
+      <tr class="why-cat${cat.id === 'lead' ? ' why-cat-key' : ''}">
+        <td colspan="3">${esc(cat.label)}<span class="why-cat-note">— ${esc(cat.note)}</span></td>
+      </tr>
+    `);
+    items.forEach(w => {
+      rows.push(`
+        <tr>
+          <td><strong>${esc(w.item)}</strong></td>
+          <td>${esc(w.reason)}</td>
+          <td><span class="why-link" data-goto="${w.id}">チェックへ →</span></td>
+        </tr>
+      `);
+    });
+  });
+  tbody.innerHTML = rows.join('');
   tbody.querySelectorAll('[data-goto]').forEach(el => {
     el.addEventListener('click', () => goToCheckItem(el.dataset.goto));
   });
@@ -515,38 +1305,109 @@ function renderRow(item, isVenue) {
   const s = getItem(item.id);
   const tr = document.createElement('tr');
   tr.dataset.id = item.id;
+  if (isVenue) tr.dataset.venue = 'true';
+  tr.dataset.must = isMust(item.id) ? 'true' : 'false';
   if (s.checked) tr.classList.add('done');
 
   const cb = document.createElement('input');
-  cb.type = 'checkbox'; cb.checked = s.checked;
+  cb.type = 'checkbox'; cb.checked = s.checked; cb.id = 'cb-' + item.id;
   cb.addEventListener('change', () => { getItem(item.id).checked = cb.checked; tr.classList.toggle('done', cb.checked); saveState(); });
 
-  const td0 = document.createElement('td'); td0.appendChild(cb);
-  const td1 = document.createElement('td');
-  td1.innerHTML = '<span class="item-name">' + esc(item.name) + '</span>' +
-    (item.note ? '<div class="item-note">' + esc(item.note) + '</div>' : '');
+  const lbl = document.createElement('label');
+  lbl.className = 'check-hit'; lbl.htmlFor = cb.id; lbl.appendChild(cb);
+
+  const td0 = document.createElement('td'); td0.className = 'cell-check'; td0.appendChild(lbl);
+  const td1 = document.createElement('td'); td1.className = 'cell-item';
+  const nameRow = document.createElement('div');
+  nameRow.className = 'item-name-row';
+  const nameSpan = document.createElement('span');
+  nameSpan.className = 'item-name';
+  nameSpan.textContent = item.name;
+  const mustBtn = document.createElement('button');
+  mustBtn.type = 'button';
+  mustBtn.className = 'must-toggle' + (isMust(item.id) ? ' active' : '');
+  mustBtn.textContent = isMust(item.id) ? '下見必須' : '必須にする';
+  mustBtn.setAttribute('aria-pressed', isMust(item.id) ? 'true' : 'false');
+  mustBtn.title = '下見必須のオン／オフ';
+  mustBtn.addEventListener('click', () => toggleMust(item.id));
+  nameRow.appendChild(nameSpan);
+  nameRow.appendChild(mustBtn);
+  td1.appendChild(nameRow);
+  if (item.note) {
+    const note = document.createElement('div');
+    note.className = 'item-note';
+    note.textContent = item.note;
+    td1.appendChild(note);
+  }
 
   tr.appendChild(td0); tr.appendChild(td1);
 
   if (isVenue) {
-    const td2 = document.createElement('td'); td2.colSpan = 2;
+    const td2 = document.createElement('td'); td2.className = 'cell-result'; td2.colSpan = 2;
+    td2.innerHTML = '<span class="field-label">視察結果</span>';
     const memo = document.createElement('input');
-    memo.className = 'memo'; memo.placeholder = '視察結果';
+    memo.className = 'memo'; memo.placeholder = item.ph || '例: 数値・可否・条件';
     memo.value = s.memo || '';
     memo.addEventListener('input', debounce(() => { getItem(item.id).memo = memo.value; saveState(); }, 300));
     td2.appendChild(memo);
     tr.appendChild(td2);
   } else {
-    const td2 = document.createElement('td'); td2.appendChild(renderSelect(item.id, s.status));
-    const td3 = document.createElement('td');
+    const td2 = document.createElement('td'); td2.className = 'cell-status';
+    td2.innerHTML = '<span class="field-label">判定</span>';
+    td2.appendChild(renderSelect(item.id, s.status));
+    const td3 = document.createElement('td'); td3.className = 'cell-memo';
+    td3.innerHTML = '<span class="field-label">メモ</span>';
     const memo = document.createElement('input');
-    memo.className = 'memo'; memo.placeholder = 'メモ';
+    memo.className = 'memo'; memo.placeholder = item.ph || '例: 数量・サイズ・持込予定';
     memo.value = s.memo || '';
     memo.addEventListener('input', debounce(() => { getItem(item.id).memo = memo.value; saveState(); }, 300));
     td3.appendChild(memo);
     tr.appendChild(td2); tr.appendChild(td3);
   }
   return tr;
+}
+
+function applyChecklistFilter() {
+  const mustOnly = checklistFilter === 'must';
+  document.querySelectorAll('#sections tr[data-id]').forEach(tr => {
+    const show = !mustOnly || tr.dataset.must === 'true';
+    tr.classList.toggle('is-hidden-by-filter', !show);
+  });
+  document.querySelectorAll('#sections .checklist-table').forEach(table => {
+    const visible = table.querySelectorAll('tbody tr[data-id]:not(.is-hidden-by-filter)').length;
+    table.classList.toggle('is-empty-filter', visible === 0);
+    const h3 = table.previousElementSibling;
+    if (h3 && h3.classList.contains('group-title')) {
+      h3.classList.toggle('is-empty-filter', visible === 0);
+    }
+  });
+  document.querySelectorAll('#sections section.card').forEach(sec => {
+    const visible = sec.querySelectorAll('tbody tr[data-id]:not(.is-hidden-by-filter)').length;
+    sec.classList.toggle('is-empty-filter', visible === 0);
+  });
+  updateProgress();
+  updateFilterCount();
+  requestAnimationFrame(updateChecklistStickyOffsets);
+}
+
+function updateFilterCount() {
+  const el = document.getElementById('filterCount');
+  if (!el) return;
+  const total = allItemIds().length;
+  const must = mustItemIds().length;
+  if (checklistFilter === 'must') {
+    el.textContent = '下見必須 ' + must + ' 項目を表示中（全 ' + total + '）';
+  } else {
+    el.textContent = '全 ' + total + ' 項目（うち下見必須 ' + must + '）';
+  }
+}
+
+function setChecklistFilter(mode) {
+  checklistFilter = mode === 'must' ? 'must' : 'all';
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === checklistFilter);
+  });
+  applyChecklistFilter();
 }
 
 function renderChecklist() {
@@ -556,6 +1417,7 @@ function renderChecklist() {
   vs.className = 'card';
   vs.innerHTML = '<h2>' + DATA.venueChecks.title + '</h2><div class="hint">' + DATA.venueChecks.hint + '</div>';
   const vt = document.createElement('table');
+  vt.className = 'checklist-table';
   vt.innerHTML = '<thead><tr><th>✓</th><th>項目</th><th colspan="2">結果</th></tr></thead>';
   const vb = document.createElement('tbody');
   DATA.venueChecks.items.forEach(it => vb.appendChild(renderRow(it, true)));
@@ -572,6 +1434,7 @@ function renderChecklist() {
       h3.className = 'group-title'; h3.textContent = g.name;
       el.appendChild(h3);
       const table = document.createElement('table');
+      table.className = 'checklist-table';
       table.innerHTML = '<thead><tr><th>✓</th><th>品目</th><th>判定</th><th>メモ</th></tr></thead>';
       const tbody = document.createElement('tbody');
       g.items.forEach(it => tbody.appendChild(renderRow(it, false)));
@@ -579,6 +1442,40 @@ function renderChecklist() {
       el.appendChild(table);
     });
     root.appendChild(el);
+  });
+  applyChecklistFilter();
+}
+
+function enhanceReportTables() {
+  const cardSel = '.kv-table, .row-cards-table, .compare-table, .why-table';
+
+  document.querySelectorAll('.row-cards-table').forEach(table => {
+    const headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (!headers.length) return;
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      tr.querySelectorAll('td').forEach((td, i) => {
+        if (headers[i]) td.dataset.label = headers[i];
+      });
+    });
+  });
+
+  document.querySelectorAll('.compare-table').forEach(table => {
+    const headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (headers.length < 2) return;
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      tr.querySelectorAll('td').forEach((td, i) => {
+        if (i > 0 && headers[i]) td.dataset.label = headers[i];
+      });
+    });
+  });
+
+  document.querySelectorAll('#page-report table, #page-insights table, #page-intro table').forEach(table => {
+    if (table.matches(cardSel)) return;
+    if (table.parentElement.classList.contains('table-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    table.parentNode.insertBefore(wrap, table);
+    wrap.appendChild(table);
   });
 }
 
@@ -588,13 +1485,22 @@ function allItemIds() {
   return ids;
 }
 
+function mustItemIds() {
+  return allItemIds().filter(id => isMust(id));
+}
+
+function visibleItemIds() {
+  return checklistFilter === 'must' ? mustItemIds() : allItemIds();
+}
+
 function updateProgress() {
-  const ids = allItemIds();
+  const ids = visibleItemIds();
   let checked = 0;
   ids.forEach(id => { if (getItem(id).checked) checked++; });
   const pct = ids.length ? Math.round(checked / ids.length * 100) : 0;
   document.getElementById('progressFill').style.width = pct + '%';
-  document.getElementById('progressText').textContent = '確認済み ' + checked + ' / ' + ids.length + '（' + pct + '%）';
+  const label = checklistFilter === 'must' ? '下見必須 確認済み ' : '確認済み ';
+  document.getElementById('progressText').textContent = label + checked + ' / ' + ids.length + '（' + pct + '%）';
 }
 
 function restoreMeta() {
@@ -607,6 +1513,10 @@ function restoreMeta() {
 
 document.querySelectorAll('.nav-tab').forEach(tab => {
   tab.addEventListener('click', () => showPage(tab.dataset.page));
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => setChecklistFilter(btn.dataset.filter));
 });
 
 ['inspector','inspectDate','globalMemo'].forEach(id => {
@@ -648,7 +1558,9 @@ document.getElementById('btnClear').addEventListener('click', () => {
 restoreMeta();
 renderWhyTable();
 renderChecklist();
+enhanceReportTables();
 updateProgress();
+window.addEventListener('resize', debounce(updateChecklistStickyOffsets, 150));
 </script>
 </body>
 </html>
