@@ -226,6 +226,15 @@
       user-select: none;
     }
     .checklist-guide summary::-webkit-details-marker { display: none; }
+    .guide-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.5rem; height: 1.5rem; flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent) 0%, #b22222 100%);
+      color: #fff;
+      font-size: .72rem; font-weight: 800; line-height: 1;
+      box-shadow: 0 1px 3px rgba(139,0,0,.25);
+    }
     .checklist-guide summary::before {
       content: '▸'; font-size: .85rem; color: var(--accent);
       transition: transform .15s;
@@ -381,6 +390,7 @@
       background: var(--accent); color: #fff; border-color: var(--accent);
     }
     .must-toggle:hover { opacity: .88; }
+    .must-badge-print { display: none; }
     .item-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
     #sections .is-hidden-by-filter { display: none !important; }
     #sections section.card.is-empty-filter,
@@ -578,7 +588,7 @@
       #page-checklist #sections .checklist-table thead th {
         position: static; box-shadow: none;
       }
-      /* チェックリスト: 操作UIを非表示、下見必須を印刷向けに表示 */
+      /* チェックリスト: 操作UIを非表示、下見必須は画面と同様の装飾で表示 */
       .no-print { display: none !important; }
       .print-only { display: inline !important; }
       #sections .checklist-table .must-toggle { display: none !important; }
@@ -596,20 +606,29 @@
         padding: .4rem .5rem !important;
       }
       #sections .checklist-table tbody tr[data-must="true"] td:first-child {
-        border-left: 3px solid #000;
+        border-left: 4px solid var(--accent);
       }
       #sections .checklist-table tbody tr[data-must="true"]:not(.done) td {
-        background: #f5f5f5 !important;
+        background: var(--accent-light) !important;
       }
-      #sections .checklist-table tbody tr[data-must="true"] .item-name::after {
-        content: '［下見必須］';
-        margin-left: .35rem;
-        font-size: .72rem; font-weight: 800;
-        letter-spacing: .02em; white-space: nowrap;
+      #sections .checklist-table tbody tr[data-must="true"] .must-badge-print {
+        display: inline-block !important;
+        margin-left: .4rem;
+        padding: .12rem .45rem;
+        font-size: .65rem; font-weight: 800; letter-spacing: .04em;
+        color: #fff !important;
+        background: var(--accent) !important;
+        border-radius: 999px;
+        vertical-align: middle; white-space: nowrap;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      #sections .checklist-table tbody tr[data-must="true"] td,
+      #sections .checklist-table tbody tr[data-must="true"] td:first-child {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
       .legend .must-badge {
-        background: #fff !important; color: #000 !important;
-        border: 1px solid #333; box-shadow: none;
+        background: var(--accent) !important; color: #fff !important;
+        border: none; box-shadow: none;
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
     }
@@ -961,8 +980,11 @@
     </div>
   </section>
 
-  <details class="checklist-guide" open>
-    <summary>現地下見の使い方</summary>
+  <details class="checklist-guide">
+    <summary>
+      <span class="guide-icon" aria-hidden="true">初</span>
+      当ページの利用方法
+    </summary>
     <div class="checklist-guide-body">
       <ol>
         <li>まず <strong>「下見必須のみ」</strong> で絞り、現地で確認すべき項目から始めます。</li>
@@ -999,7 +1021,7 @@
 
   <div class="legend">
     <span><span class="must-badge" style="margin-left:0">下見必須</span> <span class="no-print">タップで切替</span></span>
-    <span class="print-only">左線＋［下見必須］印＝現地確認必須</span>
+    <span class="print-only">赤バッジ＋左線＝下見必須</span>
     <span><strong>必要（持込）</strong></span>
     <span><strong>現地調達</strong></span>
     <span><strong>会場提供</strong></span>
@@ -1419,8 +1441,13 @@ function renderRow(item, isVenue) {
   mustBtn.setAttribute('aria-pressed', isMust(item.id) ? 'true' : 'false');
   mustBtn.title = '下見必須のオン／オフ';
   mustBtn.addEventListener('click', () => toggleMust(item.id));
+  const mustBadgePrint = document.createElement('span');
+  mustBadgePrint.className = 'must-badge-print';
+  mustBadgePrint.textContent = '下見必須';
+  mustBadgePrint.setAttribute('aria-hidden', 'true');
   nameRow.appendChild(nameSpan);
   nameRow.appendChild(mustBtn);
+  nameRow.appendChild(mustBadgePrint);
   td1.appendChild(nameRow);
   if (item.note) {
     const note = document.createElement('div');
