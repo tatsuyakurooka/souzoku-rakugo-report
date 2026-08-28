@@ -19,6 +19,10 @@ if (-not $htmlFile) {
 Copy-Item $htmlFile.FullName (Join-Path $Public "index.html") -Force
 Copy-Item (Join-Path $Root "image\*") $ImageDir -Force
 
+$JsDir = Join-Path $Public "js"
+New-Item -ItemType Directory -Force -Path $JsDir | Out-Null
+Copy-Item (Join-Path $Root "js\*") $JsDir -Force
+
 $favicon = Join-Path $Root "image\favicon.svg"
 if (Test-Path $favicon) {
   Copy-Item $favicon (Join-Path $Public "favicon.svg") -Force

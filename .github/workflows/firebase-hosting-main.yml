@@ -13,9 +13,11 @@ jobs:
 
       - name: Prepare public folder
         run: |
-          mkdir -p public/image
+          mkdir -p public/image public/js
           cp "相続落語_会場視察チェックリスト.html" public/index.html
           cp image/* public/image/
+          cp js/* public/js/
+          cp image/favicon.svg public/favicon.svg 2>/dev/null || true
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -23,3 +25,11 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUZOKU }}
           channelId: live
           projectId: souzoku-rakugo
+          entryPoint: .
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUZOKU }}
+
+      - name: Deploy Firestore rules
+        run: npx firebase-tools deploy --only firestore:rules --project souzoku-rakugo

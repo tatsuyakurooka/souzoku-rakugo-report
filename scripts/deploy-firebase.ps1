@@ -6,7 +6,7 @@ $Root = Split-Path $PSScriptRoot -Parent
 
 Push-Location $Root
 try {
-  npx firebase-tools deploy --only hosting
+  npx firebase-tools deploy --only hosting,firestore:rules
   Write-Host ""
   Write-Host "デプロイ完了。Firebase コンソールで Hosting URL を確認してください。"
 } finally {

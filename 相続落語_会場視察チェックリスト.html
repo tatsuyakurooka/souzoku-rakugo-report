@@ -548,8 +548,47 @@
       .why-table tbody tr:not(.why-cat) td:last-child { padding-top: .5rem; }
       .why-table .why-link { display: inline-block; min-height: 44px; line-height: 44px; }
     }
+    /* ログイン・ユーザー管理 */
+    #loginGate {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #faf8f5 0%, #f5e6e6 100%);
+      padding: 1rem;
+    }
+    #loginGate[hidden] { display: none !important; }
+    .login-card {
+      background: #fff; border-radius: var(--radius-md); padding: 1.5rem;
+      box-shadow: var(--shadow-md); width: min(100%, 380px);
+      border: 1px solid rgba(139,0,0,.1);
+    }
+    .login-card h2 { margin: 0 0 1rem; color: var(--accent-dark); font-size: 1.1rem; }
+    .login-card label { display: block; font-size: .85rem; margin-bottom: .25rem; color: var(--muted); }
+    .login-card input { width: 100%; padding: .6rem .5rem; margin-bottom: .75rem; font: inherit; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .login-error { color: #c62828; font-size: .85rem; margin-bottom: .75rem; }
+    .user-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
+      margin-top: .75rem; font-size: .85rem; color: var(--muted);
+    }
+    .user-bar button { font: inherit; font-size: .8rem; padding: .35rem .7rem; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; }
+    #appRoot[hidden] { display: none !important; }
+    body.is-readonly .must-toggle,
+    body.is-readonly #btnClear,
+    body.is-readonly #btnImport,
+    body.is-readonly #btnMasterEdit,
+    body.is-readonly .master-actions,
+    body.is-readonly #masterAddPanel { pointer-events: none; opacity: .55; }
+    .btn-small { font: inherit; font-size: .75rem; padding: .2rem .45rem; margin: .15rem .1rem 0 0; cursor: pointer; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
+    .btn-small.btn-danger { color: #c62828; border-color: #ef9a9a; }
+    .btn-small.active, #btnMasterEdit.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .master-actions { margin-top: .35rem; }
+    .table-view-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    .table-view-table th, .table-view-table td { border: 1px solid var(--border); padding: .4rem .5rem; text-align: left; vertical-align: top; }
+    .table-view-table th { background: var(--accent-light); color: var(--accent-dark); }
+    .table-view-table tr.done { background: #f5f5f5; }
+    .admin-form { display: grid; gap: .5rem; max-width: 480px; }
+    .admin-form input, .admin-form select { padding: .5rem; font: inherit; border: 1px solid var(--border); border-radius: var(--radius-sm); }
     @media print {
-      .nav-tabs, .toolbar, .save-status, .why-link { display: none; }
+      .nav-tabs, .toolbar, .save-status, .why-link, .user-bar, #masterAddPanel { display: none; }
       .filter-bar, .checklist-guide { display: none; }
       .page { display: none !important; }
       #page-checklist { display: block !important; }
@@ -639,14 +678,36 @@
 </head>
 <body>
 
+<div id="loginGate">
+  <div class="login-card">
+    <h2>ログイン</h2>
+    <p class="login-error" id="loginError" hidden></p>
+    <form id="loginForm">
+      <label for="loginId">ID</label>
+      <input type="text" id="loginId" name="id" autocomplete="username" required>
+      <label for="loginPassword">パスワード</label>
+      <input type="password" id="loginPassword" name="password" autocomplete="current-password" required>
+      <button type="submit" class="primary" style="width:100%">ログイン</button>
+    </form>
+  </div>
+</div>
+
+<div id="appRoot" hidden>
+
 <div class="site-header">
   <h1>相続落語 — 会場視察ツール</h1>
   <p class="sub">第41回アルスくらしき寄席 視察レポート ／ 桐ヶ谷斎場 視察（2026年9月7日予定）</p>
+  <div class="user-bar">
+    <span id="userBar"></span>
+    <button type="button" id="btnLogout">ログアウト</button>
+  </div>
   <nav class="nav-tabs" role="tablist">
     <button type="button" class="nav-tab active" data-page="page-intro" role="tab">はじめに</button>
     <button type="button" class="nav-tab" data-page="page-report" role="tab">視察レポート</button>
     <button type="button" class="nav-tab" data-page="page-insights" role="tab">企画・運営の示唆</button>
     <button type="button" class="nav-tab" data-page="page-checklist" role="tab">チェックリスト</button>
+    <button type="button" class="nav-tab" data-page="page-table" role="tab">表形式表示</button>
+    <button type="button" class="nav-tab" data-page="page-admin" role="tab" data-admin-only>ユーザー管理</button>
   </nav>
 </div>
 
@@ -722,13 +783,14 @@
       <table class="row-cards-table">
         <thead><tr><th>演者</th><th>演目</th><th>時間</th><th>備考</th><th>枕</th></tr></thead>
         <tbody>
-        <tr><td>桂 笑金</td><td>のっぺらぼう</td><td>14:00〜</td><td>1部・約15〜18分</td><td>妖怪検定2級を保持。地方の妖怪ネタ</td></tr>
-        <tr><td>笑福亭 飛梅</td><td>秘伝書</td><td>14:15頃〜</td><td>1部・約15〜18分（前演目から約15分後）</td><td>元とび職ヤンキー。暴走族のエンジンふかし</td></tr>
+        <tr><td>桂 笑金</td><td>のっぺらぼう</td><td>14:00〜</td><td>1部・約15〜18分</td><td>妖怪検定2級を保持。地方の妖怪ネタを披露</td></tr>
+        <tr><td>笑福亭 飛梅</td><td>秘伝書</td><td>14:15頃〜</td><td>1部・約15〜18分（前演目から約15分後）</td><td>元とび職ヤンキー。名前の飛はそこから。暴走族のエンジンふかしを、リズムネタのような形で言葉で再現</td></tr>
         <tr><td>林家 卯三郎</td><td>蛇含草</td><td>14:30頃〜</td><td>1部・約15〜18分（開演から約30分）</td><td>元獣医。「本名は草彅剛です」というつかみ。チラシは似ているが本人は微妙</td></tr>
         <tr><td>揚野 バンリ</td><td>お笑い曲芸</td><td>休憩後</td><td>2部・約15分</td><td>曲芸の練習に没頭しすぎて遊ぶことせずに青春時代を過ごす。そして友達が1人もできなかった</td></tr>
         <tr><td>月亭 文都</td><td>七度狐</td><td>—</td><td>2部・トリ・約30分</td><td>大トリ。ガキの使いでおなじみ、月亭方正（山崎方正）を弟子に持つ</td></tr>
         </tbody>
       </table>
+      <p class="note">妖怪検定の目安（枕で言及）：3級＝妖怪200体を答えられるレベル／2級＝妖怪500体を答えられるレベル／1級＝論文形式（何書くねん）</p>
       <p class="note">1部は各演目が約15〜18分。演目の切り替え（暗転・出囃子）を含め、おおむね15〜18分間隔で次の演目に移っていた。</p>
       <figure style="margin-top:1rem">
         <img class="report-img" src="image/演目.jpg" alt="演目表" style="max-height:320px">
@@ -829,9 +891,10 @@
     <h2>演目開始の演出</h2>
     <div class="card-body">
       <ul>
-        <li>照明を落として暗転</li>
-        <li>出囃子：和風BGM（太鼓・三味線・笛）が強調</li>
-        <li>1部は生演奏で特別感</li>
+        <li>演目開始前：会場BGM（和風）が小さめの音で常に流れている</li>
+        <li>照明は真っ暗にする暗転ではなく、柔らかい光に変えて「これから始まる」ことを予見させる演出</li>
+        <li>出囃子：太鼓・三味線・笛の生演奏（パネルからは演奏者は見えなかったが、スピーカー音ではなく生音だとはっきり分かる）</li>
+        <li>1部開始・2部開始・トリ前などで出囃子が生音のため特別感がある</li>
       </ul>
     </div>
   </section>
@@ -919,7 +982,7 @@
       </ul>
       <h3>演出面</h3>
       <ul>
-        <li>暗転・出囃子・生演奏など、斎場の設備・ルールでどこまで可能か</li>
+        <li>柔らかい光への切替・出囃子・生演奏など、斎場の設備・ルールでどこまで可能か</li>
         <li>劇場にない分、BGM・照明・幕・パーティション等は<strong>持ち込み・工夫</strong>で補う想定</li>
       </ul>
       <h3>2部トークショー・投影（視察寄席には無い）</h3>
@@ -970,9 +1033,10 @@
 <!-- ===== チェックリスト ===== -->
 <div id="page-checklist" class="page" role="tabpanel">
   <section class="card">
-    <h2>桐ヶ谷斎場 視察記録</h2>
+    <h2>会場・視察記録</h2>
     <div class="card-body">
       <div class="meta-grid">
+        <div><label for="venueName">会場名</label><input type="text" id="venueName" placeholder="桐ヶ谷斎場"></div>
         <div><label for="inspector">視察者名</label><input type="text" id="inspector" placeholder="お名前"></div>
         <div><label for="inspectDate">視察日</label><input type="date" id="inspectDate" value="2026-09-07"></div>
         <div style="grid-column:1/-1">
@@ -1004,7 +1068,7 @@
         <li><strong>「チェックリストを印刷」</strong> … チェックリスト部分のみ印刷されます（レポート等は含みません）。</li>
         <li>項目の意味や背景は <strong>企画・運営の示唆</strong> タブの「チェック項目との対応」を参照してください。</li>
       </ol>
-      <p class="guide-note">入力内容はこの端末のブラウザに保存されます。別の端末で続ける場合は JSON のエクスポート／インポートを使ってください。</p>
+      <p class="guide-note">入力内容は Firebase（Firestore）に自動保存されます。オフライン共有には JSON のエクスポート／インポートを使ってください。</p>
     </div>
   </details>
 
@@ -1017,7 +1081,18 @@
       <input type="file" id="fileImport" accept=".json" hidden>
       <button type="button" id="btnPrint">チェックリストを印刷</button>
       <button type="button" id="btnClear">リセット</button>
+      <button type="button" id="btnMasterEdit" data-edit-only>マスタ編集</button>
       <span class="save-status" id="saveStatus">自動保存：準備完了</span>
+    </div>
+  </div>
+
+  <div class="card-body" id="masterAddPanel" data-edit-only style="margin-bottom:1rem;padding:.75rem 1rem;background:#fff;border-radius:var(--radius-md);border:1px solid var(--border)">
+    <strong>項目を追加</strong>
+    <div class="meta-grid" style="margin-top:.5rem">
+      <div><label for="masterAddSection">セクション</label><select id="masterAddSection"></select></div>
+      <div><label for="masterAddGroup">グループ名</label><input type="text" id="masterAddGroup" placeholder="グループ名（会場確認は空欄）"></div>
+      <div><label for="masterAddName">項目名</label><input type="text" id="masterAddName" placeholder="新しい項目名"></div>
+      <div style="align-self:end"><button type="button" id="btnMasterAdd">追加</button></div>
     </div>
   </div>
 
@@ -1041,8 +1116,78 @@
   <div id="sections"></div>
 </div>
 
+<!-- ===== 表形式表示 ===== -->
+<div id="page-table" class="page" role="tabpanel">
+  <section class="card">
+    <h2>チェックリスト（表形式）</h2>
+    <div class="card-body">
+      <div class="toolbar" style="margin-bottom:.75rem">
+        <label>表示：
+          <select id="tableFilter">
+            <option value="all">すべて</option>
+            <option value="must">下見必須のみ</option>
+            <option value="open">未入力のみ</option>
+          </select>
+        </label>
+        <button type="button" id="btnTableCsv">CSVエクスポート</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="table-view-table">
+          <thead>
+            <tr>
+              <th>セクション</th><th>グループ</th><th>ID</th><th>項目名</th>
+              <th>下見必須</th><th>確認済</th><th>判定/結果</th><th>メモ</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="tableViewBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== ユーザー管理 ===== -->
+<div id="page-admin" class="page" role="tabpanel" data-admin-only>
+  <section class="card">
+    <h2>ユーザー管理</h2>
+    <div class="card-body">
+      <form id="adminUserForm" class="admin-form">
+        <div><label>ID <input name="id" required></label></div>
+        <div><label>表示名 <input name="displayName"></label></div>
+        <div><label>パスワード <input name="password" type="password" required></label></div>
+        <div><label>ロール
+          <select name="role" required>
+            <option value="inputter">入力者</option>
+            <option value="viewer">閲覧者</option>
+            <option value="admin">管理者</option>
+          </select>
+        </label></div>
+        <button type="submit" class="primary">ユーザーを登録</button>
+      </form>
+    </div>
+  </section>
+  <section class="card">
+    <h2>登録済みユーザー</h2>
+    <div class="card-body">
+      <table class="table-view-table">
+        <thead><tr><th>ID</th><th>表示名</th><th>ロール</th><th>操作</th></tr></thead>
+        <tbody id="adminUsersBody"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
+    <h2>データ移行</h2>
+    <div class="card-body">
+      <p>以前ブラウザの localStorage に保存していた入力内容を Firestore へ取り込みます。</p>
+      <button type="button" id="btnMigrateLocal">localStorage から取り込む</button>
+    </div>
+  </section>
+</div>
+
+</div><!-- /#appRoot -->
+
 <footer>
-  チェックデータはブラウザに自動保存。共有は JSON エクスポート。<br>
+  チェックデータは Firebase（Firestore）に自動保存。共有は JSON / CSV エクスポート。<br>
   公開URL：<a href="https://souzoku-rakugo.web.app/">https://souzoku-rakugo.web.app/</a>
 </footer>
 
@@ -1072,8 +1217,8 @@ const WHY_MAP = [
   { cat: 'sound', id: 'v2', item: '客席への音の届き方', reason: '176席劇場でもマイク必須。桐ヶ谷は2部屋連結160席で届き方がより重要。機器を借りられるかは会場提供で判定。' },
   { cat: 'sound', id: 'p7', item: '落語用マイク（主催持込）', reason: '会場音響が不十分な場合の保険。届き方の確認とは別。' },
   { cat: 'sound', id: 'f3', item: '会場の音響・マイクは使えるか', reason: '借りられるかの判定。2部屋までカバーできるかが分岐点。' },
-  { cat: 'sound', id: 'v3', item: '暗転・調光は可能か', reason: '演目開始時に暗転＋出囃子で特別感。1部は生演奏も。操作位置は別項目。' },
-  { cat: 'sound', id: 'p9', item: 'BGM再生機器', reason: '開場から和風BGMが流れていた。雰囲気づくりに有効。' },
+  { cat: 'sound', id: 'v3', item: '暗転・調光は可能か', reason: '演目開始時は真っ暗にするのではなく、柔らかい光に変えて予見させる演出。出囃子（太鼓・三味線・笛の生音）と合わせて特別感。操作位置は別項目。' },
+  { cat: 'sound', id: 'p9', item: 'BGM再生機器', reason: '演目開始までは和風BGMが小さめの音で常時流れていた。雰囲気づくりに有効。' },
   // 客席の快適性
   { cat: 'seat', id: 'v4', item: '客席椅子・受付テーブルの種類と数', reason: '176席＋受付。椅子の種類・固さに加え、並べ方の自由度も確認。借りられるかは会場提供で判定。' },
   { cat: 'seat', id: 'f1', item: '客席椅子は会場から借りられるか', reason: '視察会場は椅子176脚を並べただけ。斎場で提供の可否を判定。種類確認とは別。' },
@@ -1130,14 +1275,14 @@ const WHY_MAP = [
   { cat: 'talk', id: 'f7', item: '投影機材は会場から借りられるか', reason: '会場常設の投影設備を借りられるか。見えるか・サイズは会場確認。' },
 ];
 
-const DATA = {
+var DATA = {
   venueChecks: {
     title: '会場に確認すること',
     hint: '視察で必ず聞く・見る項目（高さ・届き方・可否）。下の「会場提供」は借りられるかの判定なので、こことは役割が違います。',
     items: [
       { id: 'v1', name: 'ステージ・床の高さ', note: '高座30cm含め約85cmをどう確保するか', ph: '例: 床45cm、高座は持込可', must: true },
       { id: 'v2', name: '客席への音の届き方', note: '2部屋の端・後方まで聞こえるか（機器の有無は会場提供で判定）', ph: '例: 会場マイクあり、2部屋は届かない', must: true },
-      { id: 'v3', name: '暗転・調光は可能か', note: '演目開始の演出として使えるか（操作位置はv17）', ph: '例: 暗転可／調光のみ／不可', must: true },
+      { id: 'v3', name: '暗転・調光は可能か', note: '真っ暗ではなく柔らかい光への切替ができるか（操作位置はv17）', ph: '例: 柔らかい光に切替可／調光のみ／不可', must: true },
       { id: 'v4', name: '客席椅子・受付テーブルの種類と数', note: '160席＋受付。固さ・並べ替え可否（借りられるかは会場提供）', ph: '例: 椅子160脚あり、受付用テーブル2台', must: true },
       { id: 'v11', name: '席間隔・姿勢変更の余裕', note: '広げられるか。固さより重要', ph: '例: 列間隔80cm、広げられる', must: true },
       { id: 'v5', name: '2部屋連結レイアウト', note: 'ステージ・視界・音響', ph: '例: 仕切り全開、後方席は見えにくい', must: true },
@@ -1174,7 +1319,7 @@ const DATA = {
         { id: 'p7', name: '落語用マイク（主催持込）', note: '会場音響が足りないときの保険。客席への届き方は会場確認', ph: '例: スタンド付1本持込' },
         { id: 'p8', name: '拍子木用マイク置き台', note: '拍子木を当てる演出用。マイク本体とは別', ph: '例: 拍子木用・木製' },
         { id: 'p9', name: 'BGM再生機器', note: '', ph: '例: Bluetoothスピーカー持込' },
-        { id: 'p10', name: '和風BGM音源', note: '', ph: '例: USB／スマホ再生' },
+        { id: 'p10', name: '和風BGM音源', note: '演目開始まで小さめに常時再生', ph: '例: USB／スマホ再生' },
         { id: 'p11', name: '演目表', note: '', ph: '例: A3印刷・当日手書き欄' },
         { id: 'p12', name: '拍子木', note: '演者持込の可能性あり。要確認', ph: '例: 演者持込／なければ主催で1組' },
       ]},
@@ -1267,7 +1412,7 @@ const STATUS_OPTIONS = [
 
 let checklistFilter = 'all'; // 'all' | 'must'
 
-let state = loadState();
+var state = { meta: {}, items: {} };
 
 function loadState() {
   try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch(e) {}
@@ -1345,6 +1490,9 @@ function showPage(pageId) {
   if (pageId === 'page-checklist') {
     updateProgress();
     requestAnimationFrame(updateChecklistStickyOffsets);
+  }
+  if (pageId === 'page-table' && window.ChecklistApp) {
+    ChecklistApp.renderTableView();
   }
 }
 
@@ -1657,14 +1805,18 @@ document.getElementById('btnExport').addEventListener('click', () => {
 });
 
 document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileImport').click());
-document.getElementById('fileImport').addEventListener('change', e => {
+document.getElementById('fileImport').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => {
+  r.onload = async () => {
     try {
-      state = JSON.parse(r.result);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      restoreMeta(); renderChecklist(); saveState();
+      const imported = JSON.parse(r.result);
+      const importState = imported.state || imported;
+      if (imported.master) window.DATA = imported.master;
+      state = importState;
+      restoreMeta();
+      renderChecklist();
+      saveState();
       alert('インポートしました');
     } catch { alert('読み込み失敗'); }
   };
@@ -1672,19 +1824,17 @@ document.getElementById('fileImport').addEventListener('change', e => {
 });
 
 document.getElementById('btnPrint').addEventListener('click', () => window.print());
-document.getElementById('btnClear').addEventListener('click', () => {
-  if (confirm('リセットしますか？')) {
-    state = { meta: {}, items: {} };
-    localStorage.removeItem(STORAGE_KEY);
-    restoreMeta(); renderChecklist(); saveState();
-  }
+document.getElementById('btnClear').addEventListener('click', async () => {
+  if (!confirm('リセットしますか？')) return;
+  state = { meta: {}, items: {} };
+  restoreMeta();
+  renderChecklist();
+  saveState();
 });
 
-restoreMeta();
-renderWhyTable();
-renderChecklist();
-enhanceReportTables();
-updateProgress();
+</script>
+<script type="module" src="js/checklist-app.js"></script>
+<script>
 window.addEventListener('resize', debounce(updateChecklistStickyOffsets, 150));
 </script>
 </body>
