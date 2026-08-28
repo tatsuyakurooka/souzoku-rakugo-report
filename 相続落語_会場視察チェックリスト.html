@@ -722,13 +722,14 @@
       <table class="row-cards-table">
         <thead><tr><th>演者</th><th>演目</th><th>時間</th><th>備考</th><th>枕</th></tr></thead>
         <tbody>
-        <tr><td>桂 笑金</td><td>のっぺらぼう</td><td>14:00〜</td><td>1部・約15〜18分</td><td>妖怪検定2級を保持。地方の妖怪ネタ</td></tr>
-        <tr><td>笑福亭 飛梅</td><td>秘伝書</td><td>14:15頃〜</td><td>1部・約15〜18分（前演目から約15分後）</td><td>元とび職ヤンキー。暴走族のエンジンふかし</td></tr>
+        <tr><td>桂 笑金</td><td>のっぺらぼう</td><td>14:00〜</td><td>1部・約15〜18分</td><td>妖怪検定2級を保持。地方の妖怪ネタを披露</td></tr>
+        <tr><td>笑福亭 飛梅</td><td>秘伝書</td><td>14:15頃〜</td><td>1部・約15〜18分（前演目から約15分後）</td><td>元とび職ヤンキー。名前の飛はそこから。暴走族のエンジンふかしを、リズムネタのような形で言葉で再現</td></tr>
         <tr><td>林家 卯三郎</td><td>蛇含草</td><td>14:30頃〜</td><td>1部・約15〜18分（開演から約30分）</td><td>元獣医。「本名は草彅剛です」というつかみ。チラシは似ているが本人は微妙</td></tr>
         <tr><td>揚野 バンリ</td><td>お笑い曲芸</td><td>休憩後</td><td>2部・約15分</td><td>曲芸の練習に没頭しすぎて遊ぶことせずに青春時代を過ごす。そして友達が1人もできなかった</td></tr>
         <tr><td>月亭 文都</td><td>七度狐</td><td>—</td><td>2部・トリ・約30分</td><td>大トリ。ガキの使いでおなじみ、月亭方正（山崎方正）を弟子に持つ</td></tr>
         </tbody>
       </table>
+      <p class="note">妖怪検定の目安（枕で言及）：3級＝妖怪200体を答えられるレベル／2級＝妖怪500体を答えられるレベル／1級＝論文形式（何書くねん）</p>
       <p class="note">1部は各演目が約15〜18分。演目の切り替え（暗転・出囃子）を含め、おおむね15〜18分間隔で次の演目に移っていた。</p>
       <figure style="margin-top:1rem">
         <img class="report-img" src="image/演目.jpg" alt="演目表" style="max-height:320px">
@@ -829,9 +830,10 @@
     <h2>演目開始の演出</h2>
     <div class="card-body">
       <ul>
-        <li>照明を落として暗転</li>
-        <li>出囃子：和風BGM（太鼓・三味線・笛）が強調</li>
-        <li>1部は生演奏で特別感</li>
+        <li>演目開始前：会場BGM（和風）が小さめの音で常に流れている</li>
+        <li>照明は真っ暗にする暗転ではなく、柔らかい光に変えて「これから始まる」ことを予見させる演出</li>
+        <li>出囃子：太鼓・三味線・笛の生演奏（パネルからは演奏者は見えなかったが、スピーカー音ではなく生音だとはっきり分かる）</li>
+        <li>1部開始・2部開始・トリ前などで出囃子が生音のため特別感がある</li>
       </ul>
     </div>
   </section>
@@ -919,7 +921,7 @@
       </ul>
       <h3>演出面</h3>
       <ul>
-        <li>暗転・出囃子・生演奏など、斎場の設備・ルールでどこまで可能か</li>
+        <li>柔らかい光への切替・出囃子・生演奏など、斎場の設備・ルールでどこまで可能か</li>
         <li>劇場にない分、BGM・照明・幕・パーティション等は<strong>持ち込み・工夫</strong>で補う想定</li>
       </ul>
       <h3>2部トークショー・投影（視察寄席には無い）</h3>
@@ -1072,8 +1074,8 @@ const WHY_MAP = [
   { cat: 'sound', id: 'v2', item: '客席への音の届き方', reason: '176席劇場でもマイク必須。桐ヶ谷は2部屋連結160席で届き方がより重要。機器を借りられるかは会場提供で判定。' },
   { cat: 'sound', id: 'p7', item: '落語用マイク（主催持込）', reason: '会場音響が不十分な場合の保険。届き方の確認とは別。' },
   { cat: 'sound', id: 'f3', item: '会場の音響・マイクは使えるか', reason: '借りられるかの判定。2部屋までカバーできるかが分岐点。' },
-  { cat: 'sound', id: 'v3', item: '暗転・調光は可能か', reason: '演目開始時に暗転＋出囃子で特別感。1部は生演奏も。操作位置は別項目。' },
-  { cat: 'sound', id: 'p9', item: 'BGM再生機器', reason: '開場から和風BGMが流れていた。雰囲気づくりに有効。' },
+  { cat: 'sound', id: 'v3', item: '暗転・調光は可能か', reason: '演目開始時は真っ暗にするのではなく、柔らかい光に変えて予見させる演出。出囃子（太鼓・三味線・笛の生音）と合わせて特別感。操作位置は別項目。' },
+  { cat: 'sound', id: 'p9', item: 'BGM再生機器', reason: '演目開始までは和風BGMが小さめの音で常時流れていた。雰囲気づくりに有効。' },
   // 客席の快適性
   { cat: 'seat', id: 'v4', item: '客席椅子・受付テーブルの種類と数', reason: '176席＋受付。椅子の種類・固さに加え、並べ方の自由度も確認。借りられるかは会場提供で判定。' },
   { cat: 'seat', id: 'f1', item: '客席椅子は会場から借りられるか', reason: '視察会場は椅子176脚を並べただけ。斎場で提供の可否を判定。種類確認とは別。' },
@@ -1130,14 +1132,14 @@ const WHY_MAP = [
   { cat: 'talk', id: 'f7', item: '投影機材は会場から借りられるか', reason: '会場常設の投影設備を借りられるか。見えるか・サイズは会場確認。' },
 ];
 
-const DATA = {
+var DATA = {
   venueChecks: {
     title: '会場に確認すること',
     hint: '視察で必ず聞く・見る項目（高さ・届き方・可否）。下の「会場提供」は借りられるかの判定なので、こことは役割が違います。',
     items: [
       { id: 'v1', name: 'ステージ・床の高さ', note: '高座30cm含め約85cmをどう確保するか', ph: '例: 床45cm、高座は持込可', must: true },
       { id: 'v2', name: '客席への音の届き方', note: '2部屋の端・後方まで聞こえるか（機器の有無は会場提供で判定）', ph: '例: 会場マイクあり、2部屋は届かない', must: true },
-      { id: 'v3', name: '暗転・調光は可能か', note: '演目開始の演出として使えるか（操作位置はv17）', ph: '例: 暗転可／調光のみ／不可', must: true },
+      { id: 'v3', name: '暗転・調光は可能か', note: '真っ暗ではなく柔らかい光への切替ができるか（操作位置はv17）', ph: '例: 柔らかい光に切替可／調光のみ／不可', must: true },
       { id: 'v4', name: '客席椅子・受付テーブルの種類と数', note: '160席＋受付。固さ・並べ替え可否（借りられるかは会場提供）', ph: '例: 椅子160脚あり、受付用テーブル2台', must: true },
       { id: 'v11', name: '席間隔・姿勢変更の余裕', note: '広げられるか。固さより重要', ph: '例: 列間隔80cm、広げられる', must: true },
       { id: 'v5', name: '2部屋連結レイアウト', note: 'ステージ・視界・音響', ph: '例: 仕切り全開、後方席は見えにくい', must: true },
@@ -1174,7 +1176,7 @@ const DATA = {
         { id: 'p7', name: '落語用マイク（主催持込）', note: '会場音響が足りないときの保険。客席への届き方は会場確認', ph: '例: スタンド付1本持込' },
         { id: 'p8', name: '拍子木用マイク置き台', note: '拍子木を当てる演出用。マイク本体とは別', ph: '例: 拍子木用・木製' },
         { id: 'p9', name: 'BGM再生機器', note: '', ph: '例: Bluetoothスピーカー持込' },
-        { id: 'p10', name: '和風BGM音源', note: '', ph: '例: USB／スマホ再生' },
+        { id: 'p10', name: '和風BGM音源', note: '演目開始まで小さめに常時再生', ph: '例: USB／スマホ再生' },
         { id: 'p11', name: '演目表', note: '', ph: '例: A3印刷・当日手書き欄' },
         { id: 'p12', name: '拍子木', note: '演者持込の可能性あり。要確認', ph: '例: 演者持込／なければ主催で1組' },
       ]},
@@ -1657,12 +1659,13 @@ document.getElementById('btnExport').addEventListener('click', () => {
 });
 
 document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileImport').click());
-document.getElementById('fileImport').addEventListener('change', e => {
+document.getElementById('fileImport').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
     try {
       state = JSON.parse(r.result);
+      if (state.state) state = state.state;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       restoreMeta(); renderChecklist(); saveState();
       alert('インポートしました');
